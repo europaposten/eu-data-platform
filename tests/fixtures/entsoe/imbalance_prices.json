@@ -1,0 +1,25 @@
+{
+  "document_type": "A85",
+  "article": "17.1.g",
+  "indicator": "imbalance_price",
+  "unit_code": "EUR_MWH",
+  "series": [
+    {
+      "geo_code": "DK",
+      "in_domain": "DK",
+      "out_domain": null,
+      "interconnector": null,
+      "unit_code": "EUR_MWH",
+      "points": [
+        {
+          "period": "2026-12-18T00:00:00Z",
+          "value": 72.4
+        },
+        {
+          "period": "2026-12-18T01:00:00Z",
+          "value": 68.1
+        }
+      ]
+    }
+  ]
+}

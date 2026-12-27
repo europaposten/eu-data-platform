@@ -1,0 +1,61 @@
+{
+  "header": {
+    "id": "fixture",
+    "sender": {
+      "id": "ECB"
+    }
+  },
+  "dataSets": [
+    {
+      "series": {
+        "0:0": {
+          "observations": {
+            "0": [
+              2.1
+            ],
+            "1": [
+              2.2
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "structure": {
+    "dimensions": {
+      "series": [
+        {
+          "id": "FREQ",
+          "values": [
+            {
+              "id": "M",
+              "name": "M"
+            }
+          ]
+        },
+        {
+          "id": "REF_AREA",
+          "values": [
+            {
+              "id": "U2",
+              "name": "U2"
+            }
+          ]
+        }
+      ],
+      "observation": [
+        {
+          "id": "TIME_PERIOD",
+          "values": [
+            {
+              "id": "2026-10"
+            },
+            {
+              "id": "2026-11"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

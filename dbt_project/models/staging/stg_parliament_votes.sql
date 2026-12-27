@@ -1,0 +1,19 @@
+select
+    vote_id,
+    sitting_id,
+    vote_date,
+    title,
+    decision_method,
+    decision_outcome,
+    votes_for,
+    votes_against,
+    votes_abstain,
+    is_roll_call,
+    _source_id,
+    _dataset_code,
+    _ingested_at,
+    _source_attribution,
+    _license_id,
+    _is_commercial_eligible,
+    _access_date
+from {{ source('silver', 'parliament_votes') }}

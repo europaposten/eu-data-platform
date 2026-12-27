@@ -1,0 +1,242 @@
+version: 2
+
+models:
+  - name: eu_macro_panel
+    description: Commercial macro panel for Denmark, EU and comparable eligible geographies.
+    columns:
+      - name: series_id
+        tests: [not_null]
+      - name: indicator
+        tests: [not_null]
+      - name: geo_code
+        tests: [not_null]
+      - name: period
+        tests: [not_null]
+      - name: obs_value
+        tests: [not_null]
+      - name: frequency
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["D", "M", "Q", "S", "A"]
+      - name: _source_attribution
+        tests: [not_null]
+      - name: _license_id
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["EU-2011-833-EUROSTAT", "ESCB-REUSE", "DST-FREE-REUSE", "EP-ODP-REUSE", "CC-BY-4.0-EEA", "OECD-TERMS-DATA"]
+      - name: _is_commercial_eligible
+        tests:
+          - not_null
+          - accepted_values:
+              values: [true]
+  - name: eu_parliament_votes
+    columns:
+      - name: vote_id
+        tests: [unique, not_null]
+      - name: sitting_id
+        tests: [not_null]
+      - name: _source_attribution
+        tests: [not_null]
+      - name: _is_commercial_eligible
+        tests:
+          - accepted_values:
+              values: [true]
+      - name: _license_id
+        tests:
+          - accepted_values:
+              values: ["EP-ODP-REUSE"]
+  - name: eu_energy_flows
+    description: Commercial ENTSO-E CC BY 4.0 energy series. Day-ahead prices are excluded.
+    columns:
+      - name: series_id
+        tests: [not_null]
+      - name: article
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["6.1.b", "12.1.g", "17.1.g"]
+      - name: document_type
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["A11", "A65", "A85"]
+      - name: _source_attribution
+        tests: [not_null]
+      - name: _license_id
+        tests:
+          - accepted_values:
+              values: ["CC-BY-4.0-ENTSOE"]
+      - name: _is_commercial_eligible
+        tests:
+          - accepted_values:
+              values: [true]
+  - name: news_signals
+    columns:
+      - name: signal_id
+        tests: [unique, not_null]
+      - name: signal_type
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                [
+                  "rank_extreme",
+                  "stddev_break",
+                  "quarterly_shift",
+                  "data_revision",
+                  "ted_dk_tender",
+                  "ted_high_value",
+                  "ted_sector_spike",
+                  "lobby_top_spender",
+                  "lobby_dk_org",
+                  "sanctions_regime",
+                  "sanctions_recent",
+                ]
+      - name: headline_da
+        tests: [not_null]
+      - name: _source_attribution
+        tests: [not_null]
+      - name: _license_id
+        tests: [not_null]
+      - name: _is_commercial_eligible
+        tests:
+          - accepted_values:
+              values: [true]
+  - name: ted_dk_eu_tenders
+    columns:
+      - name: notice_id
+        tests: [unique, not_null]
+      - name: publication_date
+        tests: [not_null]
+      - name: _source_attribution
+        tests: [not_null]
+      - name: _license_id
+        tests:
+          - accepted_values:
+              values: ["EU-TED-REUSE"]
+      - name: _is_commercial_eligible
+        tests:
+          - accepted_values:
+              values: [true]
+  - name: ted_procurement_summary
+    columns:
+      - name: geo_iso2
+        tests: [not_null]
+      - name: notice_count
+        tests: [not_null]
+      - name: _source_attribution
+        tests: [not_null]
+      - name: _license_id
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["EU-TED-REUSE"]
+      - name: _is_commercial_eligible
+        tests:
+          - accepted_values:
+              values: [true]
+  - name: eu_lobby_register_summary
+    columns:
+      - name: organisation_id
+        tests: [unique, not_null]
+      - name: name
+        tests: [not_null]
+      - name: _source_attribution
+        tests: [not_null]
+      - name: _license_id
+        tests:
+          - accepted_values:
+              values: ["EU-TR-REUSE"]
+      - name: _is_commercial_eligible
+        tests:
+          - accepted_values:
+              values: [true]
+  - name: eu_sanctions_summary
+    columns:
+      - name: programme
+        tests: [not_null]
+      - name: entity_type
+        tests: [not_null]
+      - name: listing_count
+        tests: [not_null]
+      - name: _source_attribution
+        tests: [not_null]
+      - name: _license_id
+        tests:
+          - accepted_values:
+              values: ["EU-SANCTIONS-REUSE"]
+      - name: _is_commercial_eligible
+        tests:
+          - accepted_values:
+              values: [true]
+  - name: dim_country
+    description: Unified European geography dimension.
+    columns:
+      - name: country_key
+        tests: [unique, not_null]
+      - name: name_en
+        tests: [not_null]
+      - name: _source_attribution
+        tests: [not_null]
+      - name: _license_id
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["EU-ONTOLOGY-CODES"]
+      - name: _is_commercial_eligible
+        tests:
+          - accepted_values:
+              values: [true]
+  - name: dim_organization
+    description: Deterministic cross-source organisation dimension.
+    columns:
+      - name: org_id
+        tests: [unique, not_null]
+      - name: canonical_name
+        tests: [not_null]
+      - name: normalized_name
+        tests: [not_null]
+      - name: match_confidence
+        tests: [not_null]
+      - name: match_method
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                [
+                  "single_source",
+                  "normalized_name_and_country",
+                  "normalized_name_missing_country",
+                ]
+      - name: _source_attribution
+        tests: [not_null]
+      - name: _license_id
+        tests: [not_null]
+      - name: _is_commercial_eligible
+        tests:
+          - accepted_values:
+              values: [true]
+  - name: bridge_org_signals
+    description: Links resolved organisations to lobby, TED and sanctions records.
+    columns:
+      - name: org_id
+        tests: [not_null]
+      - name: source_id
+        tests: [not_null]
+      - name: source_record_id
+        tests: [not_null]
+      - name: signal_type
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["lobby_spend", "ted_tender", "sanctions_listing"]
+      - name: _source_attribution
+        tests: [not_null]
+      - name: _license_id
+        tests: [not_null]
+      - name: _is_commercial_eligible
+        tests:
+          - accepted_values:
+              values: [true]

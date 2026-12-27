@@ -1,0 +1,43 @@
+version: 2
+
+sources:
+  - name: silver
+    schema: silver
+    description: Validated Silver tables loaded from Delta Lake.
+    tables:
+      - name: macro_observations
+        loaded_at_field: _ingested_at
+        freshness:
+          warn_after: {count: 3, period: day}
+          error_after: {count: 14, period: day}
+      - name: parliament_meps
+        loaded_at_field: _ingested_at
+        freshness:
+          warn_after: {count: 3, period: day}
+          error_after: {count: 14, period: day}
+      - name: parliament_votes
+        loaded_at_field: _ingested_at
+        freshness:
+          warn_after: {count: 3, period: day}
+          error_after: {count: 14, period: day}
+      - name: parliament_member_votes
+        loaded_at_field: _ingested_at
+        freshness:
+          warn_after: {count: 3, period: day}
+          error_after: {count: 14, period: day}
+      - name: energy_observations
+      - name: ted_notices
+        loaded_at_field: _ingested_at
+        freshness:
+          warn_after: {count: 3, period: day}
+          error_after: {count: 14, period: day}
+      - name: lobby_organisations
+        loaded_at_field: _ingested_at
+        freshness:
+          warn_after: {count: 3, period: day}
+          error_after: {count: 14, period: day}
+      - name: sanctions_entities
+        loaded_at_field: _ingested_at
+        freshness:
+          warn_after: {count: 3, period: day}
+          error_after: {count: 14, period: day}

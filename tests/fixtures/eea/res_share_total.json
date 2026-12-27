@@ -1,0 +1,28 @@
+{
+  "results": [
+    {
+      "country_code": "DK",
+      "year": "2023",
+      "obs_value": 41.2,
+      "unit": "PC"
+    },
+    {
+      "country_code": "DK",
+      "year": "2024",
+      "obs_value": 44.1,
+      "unit": "PC"
+    },
+    {
+      "country_code": "DE",
+      "year": "2024",
+      "obs_value": 22.4,
+      "unit": "PC"
+    },
+    {
+      "country_code": "EU27_2020",
+      "year": "2024",
+      "obs_value": 24.6,
+      "unit": "PC"
+    }
+  ]
+}

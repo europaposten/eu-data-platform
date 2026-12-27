@@ -1,0 +1,60 @@
+{
+  "results": [
+    {
+      "country_code": "DK",
+      "year": "2022",
+      "sector_code": "TOTAL",
+      "pollutant_name": "All greenhouse gases",
+      "emissions": 41200.0,
+      "unit": "GG_CO2E"
+    },
+    {
+      "country_code": "DK",
+      "year": "2023",
+      "sector_code": "TOTAL",
+      "pollutant_name": "All greenhouse gases",
+      "emissions": 39850.0,
+      "unit": "GG_CO2E"
+    },
+    {
+      "country_code": "DK",
+      "year": "2024",
+      "sector_code": "TOTAL",
+      "pollutant_name": "All greenhouse gases",
+      "emissions": 38110.0,
+      "unit": "GG_CO2E"
+    },
+    {
+      "country_code": "DE",
+      "year": "2022",
+      "sector_code": "TOTAL",
+      "pollutant_name": "All greenhouse gases",
+      "emissions": 746000.0,
+      "unit": "GG_CO2E"
+    },
+    {
+      "country_code": "DE",
+      "year": "2023",
+      "sector_code": "TOTAL",
+      "pollutant_name": "All greenhouse gases",
+      "emissions": 674000.0,
+      "unit": "GG_CO2E"
+    },
+    {
+      "country_code": "DE",
+      "year": "2024",
+      "sector_code": "TOTAL",
+      "pollutant_name": "All greenhouse gases",
+      "emissions": 649000.0,
+      "unit": "GG_CO2E"
+    },
+    {
+      "country_code": "EU27_2020",
+      "year": "2024",
+      "sector_code": "TOTAL",
+      "pollutant_name": "All greenhouse gases",
+      "emissions": 2900000.0,
+      "unit": "GG_CO2E"
+    }
+  ]
+}

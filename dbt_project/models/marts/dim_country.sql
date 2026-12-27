@@ -1,0 +1,21 @@
+select
+    country_key,
+    iso2,
+    iso3,
+    eurostat_geo,
+    nuts0,
+    name_en,
+    region_group,
+    cast(is_eu27 as boolean) as is_eu27,
+    cast(is_efta as boolean) as is_efta,
+    cast(is_candidate as boolean) as is_candidate,
+    cast(is_aggregate as boolean) as is_aggregate,
+    nullif(entsoe_eic_codes, '') as entsoe_eic_codes,
+    'eu_data_platform' as _source_id,
+    'dim_country' as _dataset_code,
+    current_timestamp as _ingested_at,
+    'eu_data_platform country dimension derived from ISO 3166-1, Eurostat geo codes, NUTS-0 and ENTSO-E EIC area codes.' as _source_attribution,
+    'EU-ONTOLOGY-CODES' as _license_id,
+    true as _is_commercial_eligible,
+    current_date as _access_date
+from {{ ref('country_codes') }}

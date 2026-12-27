@@ -1,0 +1,22 @@
+eu_data_platform:
+  target: "{{ env_var('DBT_TARGET', 'dev') }}"
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('EU_DATA_WAREHOUSE', 'data/warehouse/eu_data.duckdb') }}"
+      schema: gold
+      threads: 4
+    prod:
+      type: duckdb
+      path: "{{ env_var('EU_DATA_WAREHOUSE', 'data/warehouse/eu_data.duckdb') }}"
+      schema: gold
+      threads: 4
+    # 1:1 adapter switch. Model SQL stays the same; point sources at Unity Catalog Delta tables.
+    databricks:
+      type: databricks
+      catalog: "{{ env_var('DATABRICKS_CATALOG', 'eu_data') }}"
+      schema: gold
+      host: "{{ env_var('DATABRICKS_HOST', '') }}"
+      http_path: "{{ env_var('DATABRICKS_HTTP_PATH', '') }}"
+      token: "{{ env_var('DATABRICKS_TOKEN', '') }}"
+      threads: 4

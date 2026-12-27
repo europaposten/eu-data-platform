@@ -1,0 +1,61 @@
+{
+  "header": {
+    "id": "fixture",
+    "sender": {
+      "id": "ECB"
+    }
+  },
+  "dataSets": [
+    {
+      "series": {
+        "0:0": {
+          "observations": {
+            "0": [
+              7.4751
+            ],
+            "1": [
+              7.4756
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "structure": {
+    "dimensions": {
+      "series": [
+        {
+          "id": "FREQ",
+          "values": [
+            {
+              "id": "D",
+              "name": "D"
+            }
+          ]
+        },
+        {
+          "id": "CURRENCY",
+          "values": [
+            {
+              "id": "DKK",
+              "name": "DKK"
+            }
+          ]
+        }
+      ],
+      "observation": [
+        {
+          "id": "TIME_PERIOD",
+          "values": [
+            {
+              "id": "2026-12-17"
+            },
+            {
+              "id": "2026-12-18"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

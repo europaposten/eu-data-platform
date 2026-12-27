@@ -1,0 +1,21 @@
+{
+  "document_type": "A81",
+  "article": "17.1.b",
+  "indicator": "balancing_capacity",
+  "unit_code": "MAW",
+  "series": [
+    {
+      "geo_code": "UA",
+      "in_domain": "UA",
+      "out_domain": null,
+      "interconnector": null,
+      "unit_code": "MAW",
+      "points": [
+        {
+          "period": "2026-12-18T00:00:00Z",
+          "value": 120.0
+        }
+      ]
+    }
+  ]
+}

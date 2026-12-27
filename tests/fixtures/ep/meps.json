@@ -1,0 +1,36 @@
+{
+  "data": [
+    {
+      "identifier": "1001",
+      "label": "Anne Danmark",
+      "familyName": "Danmark",
+      "givenName": "Anne",
+      "api:country-of-representation": "DK",
+      "api:political-group": "S&D"
+    },
+    {
+      "identifier": "1002",
+      "label": "Bo Danmark",
+      "familyName": "Danmark",
+      "givenName": "Bo",
+      "api:country-of-representation": "DK",
+      "api:political-group": "S&D"
+    },
+    {
+      "identifier": "1003",
+      "label": "Cia Danmark",
+      "familyName": "Danmark",
+      "givenName": "Cia",
+      "api:country-of-representation": "DK",
+      "api:political-group": "Renew"
+    },
+    {
+      "identifier": "2001",
+      "label": "Dana Germany",
+      "familyName": "Germany",
+      "givenName": "Dana",
+      "api:country-of-representation": "DE",
+      "api:political-group": "S&D"
+    }
+  ]
+}

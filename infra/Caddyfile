@@ -1,0 +1,7 @@
+api.example.dk {
+    reverse_proxy api:8000
+}
+
+sharing.example.dk {
+    reverse_proxy delta-sharing:8080
+}

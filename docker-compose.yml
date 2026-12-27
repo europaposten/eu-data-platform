@@ -1,0 +1,104 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: dagster
+      POSTGRES_PASSWORD: dagster
+      POSTGRES_DB: dagster
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dagster"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  dagster-webserver:
+    build: .
+    command: dagster-webserver -h 0.0.0.0 -p 3000 -m dagster_app.definitions
+    environment:
+      DAGSTER_HOME: /opt/dagster/home
+      EU_DATA_MODE: ${EU_DATA_MODE:-fixture}
+      EU_DATA_STORAGE: ${EU_DATA_STORAGE:-local}
+      EU_DATA_LAKE_URI: ${EU_DATA_LAKE_URI:-/data/lake}
+      R2_ENDPOINT: ${R2_ENDPOINT:-}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      R2_BUCKET: ${R2_BUCKET:-}
+    volumes:
+      - ./data:/data
+      - dagster_home:/opt/dagster/home
+      - ./infra/dagster.yaml:/opt/dagster/home/dagster.yaml:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  dagster-daemon:
+    build: .
+    command: dagster-daemon run -m dagster_app.definitions
+    environment:
+      DAGSTER_HOME: /opt/dagster/home
+      EU_DATA_MODE: ${EU_DATA_MODE:-fixture}
+      EU_DATA_STORAGE: ${EU_DATA_STORAGE:-local}
+      EU_DATA_LAKE_URI: ${EU_DATA_LAKE_URI:-/data/lake}
+    volumes:
+      - ./data:/data
+      - dagster_home:/opt/dagster/home
+      - ./infra/dagster.yaml:/opt/dagster/home/dagster.yaml:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build: .
+    command: uvicorn eu_data_platform.api.main:app --host 0.0.0.0 --port 8000
+    environment:
+      EU_DATA_MODE: ${EU_DATA_MODE:-fixture}
+      EU_DATA_STORAGE: ${EU_DATA_STORAGE:-local}
+      EU_DATA_LAKE_URI: ${EU_DATA_LAKE_URI:-/data/lake}
+      EU_DATA_WAREHOUSE: /data/warehouse/eu_data.duckdb
+      EU_DATA_API_DB: /data/api/tenants.sqlite
+      EU_DATA_KEY_REGISTRY: ${EU_DATA_KEY_REGISTRY:-sqlite}
+      EU_DATA_API_KEYS_FILE: ${EU_DATA_API_KEYS_FILE:-}
+      API_BOOTSTRAP_KEY: ${API_BOOTSTRAP_KEY:-}
+      API_BOOTSTRAP_TENANT: ${API_BOOTSTRAP_TENANT:-europaposten}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-}
+      R2_ENDPOINT: ${R2_ENDPOINT:-}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      R2_BUCKET: ${R2_BUCKET:-}
+    volumes:
+      - ./data:/data
+    ports:
+      - "8000:8000"
+
+  delta-sharing:
+    profiles: ["sharing"]
+    image: deltaio/delta-sharing-server:1.2.0
+    volumes:
+      - ./sharing/delta-sharing-server.yaml:/config/delta-sharing-server.yaml:ro
+    ports:
+      - "8080:8080"
+    command: ["--config", "/config/delta-sharing-server.yaml"]
+    environment:
+      AWS_ENDPOINT_URL: ${R2_ENDPOINT:-}
+      AWS_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      AWS_REGION: auto
+
+  caddy:
+    profiles: ["edge"]
+    image: caddy:2
+    volumes:
+      - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
+  dagster_home:

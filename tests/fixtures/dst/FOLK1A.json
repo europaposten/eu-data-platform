@@ -1,0 +1,33 @@
+{
+  "dataset": {
+    "dimension": {
+      "id": [
+        "Tid"
+      ],
+      "size": [
+        3
+      ],
+      "Tid": {
+        "label": "time",
+        "category": {
+          "index": {
+            "2025K4": 0,
+            "2026K1": 1,
+            "2026K2": 2
+          },
+          "label": {
+            "2025K4": "2025K4",
+            "2026K1": "2026K1",
+            "2026K2": "2026K2"
+          }
+        }
+      }
+    },
+    "value": [
+      5970000,
+      5980000,
+      5992734
+    ],
+    "source": "Statistics Denmark"
+  }
+}

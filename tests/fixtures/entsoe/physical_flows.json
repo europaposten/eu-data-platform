@@ -1,0 +1,94 @@
+{
+  "document_type": "A11",
+  "article": "12.1.g",
+  "indicator": "physical_flow",
+  "unit_code": "MAW",
+  "series": [
+    {
+      "geo_code": "DK-DE",
+      "in_domain": "DE",
+      "out_domain": "DK",
+      "interconnector": null,
+      "unit_code": "MAW",
+      "points": [
+        {
+          "period": "2026-12-18T00:00:00Z",
+          "value": 820.0
+        },
+        {
+          "period": "2026-12-18T01:00:00Z",
+          "value": 790.0
+        },
+        {
+          "period": "2026-12-18T02:00:00Z",
+          "value": 760.0
+        }
+      ]
+    },
+    {
+      "geo_code": "MD-RO",
+      "in_domain": "RO",
+      "out_domain": "MD",
+      "interconnector": null,
+      "unit_code": "MAW",
+      "points": [
+        {
+          "period": "2026-12-18T00:00:00Z",
+          "value": 40.0
+        }
+      ]
+    },
+    {
+      "geo_code": "TR-BG",
+      "in_domain": "BG",
+      "out_domain": "TR",
+      "interconnector": null,
+      "unit_code": "MAW",
+      "points": [
+        {
+          "period": "2026-12-18T00:00:00Z",
+          "value": 55.0
+        }
+      ]
+    },
+    {
+      "geo_code": "NL-GB",
+      "in_domain": "GB",
+      "out_domain": "NL",
+      "interconnector": "BritNed",
+      "unit_code": "MAW",
+      "points": [
+        {
+          "period": "2026-12-18T00:00:00Z",
+          "value": 700.0
+        }
+      ]
+    },
+    {
+      "geo_code": "FR-GB",
+      "in_domain": "GB",
+      "out_domain": "FR",
+      "interconnector": "IFA",
+      "unit_code": "MAW",
+      "points": [
+        {
+          "period": "2026-12-18T00:00:00Z",
+          "value": 1500.0
+        }
+      ]
+    },
+    {
+      "geo_code": "BE-GB",
+      "in_domain": "GB",
+      "out_domain": "BE",
+      "interconnector": "Nemo Link",
+      "unit_code": "MAW",
+      "points": [
+        {
+          "period": "2026-12-18T00:00:00Z",
+          "value": 900.0
+        }
+      ]
+    }
+  ]
+}

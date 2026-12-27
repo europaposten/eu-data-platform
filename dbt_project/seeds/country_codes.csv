@@ -1,0 +1,58 @@
+country_key,iso2,iso3,eurostat_geo,nuts0,name_en,region_group,is_eu27,is_efta,is_candidate,is_aggregate,entsoe_eic_codes
+AT,AT,AUT,AT,AT,Austria,eu27,true,false,false,false,
+BE,BE,BEL,BE,BE,Belgium,eu27,true,false,false,false,10YBE----------2
+BG,BG,BGR,BG,BG,Bulgaria,eu27,true,false,false,false,
+HR,HR,HRV,HR,HR,Croatia,eu27,true,false,false,false,
+CY,CY,CYP,CY,CY,Cyprus,eu27,true,false,false,false,
+CZ,CZ,CZE,CZ,CZ,Czechia,eu27,true,false,false,false,
+DK,DK,DNK,DK,DK,Denmark,eu27,true,false,false,false,10YDK-1--------W;10YDK-2--------M;10Y1001A1001A65H
+EE,EE,EST,EE,EE,Estonia,eu27,true,false,false,false,
+FI,FI,FIN,FI,FI,Finland,eu27,true,false,false,false,
+FR,FR,FRA,FR,FR,France,eu27,true,false,false,false,10YFR-RTE------C
+DE,DE,DEU,DE,DE,Germany,eu27,true,false,false,false,10YDE-VE-------2;10Y1001A1001A83F;10Y1001A1001A82H
+GR,GR,GRC,EL,EL,Greece,eu27,true,false,false,false,
+HU,HU,HUN,HU,HU,Hungary,eu27,true,false,false,false,
+IE,IE,IRL,IE,IE,Ireland,eu27,true,false,false,false,
+IT,IT,ITA,IT,IT,Italy,eu27,true,false,false,false,
+LV,LV,LVA,LV,LV,Latvia,eu27,true,false,false,false,
+LT,LT,LTU,LT,LT,Lithuania,eu27,true,false,false,false,
+LU,LU,LUX,LU,LU,Luxembourg,eu27,true,false,false,false,
+MT,MT,MLT,MT,MT,Malta,eu27,true,false,false,false,
+NL,NL,NLD,NL,NL,Netherlands,eu27,true,false,false,false,10YNL----------L
+PL,PL,POL,PL,PL,Poland,eu27,true,false,false,false,
+PT,PT,PRT,PT,PT,Portugal,eu27,true,false,false,false,
+RO,RO,ROU,RO,RO,Romania,eu27,true,false,false,false,
+SK,SK,SVK,SK,SK,Slovakia,eu27,true,false,false,false,
+SI,SI,SVN,SI,SI,Slovenia,eu27,true,false,false,false,
+ES,ES,ESP,ES,ES,Spain,eu27,true,false,false,false,
+SE,SE,SWE,SE,SE,Sweden,eu27,true,false,false,false,10YSE-1--------K;10Y1001A1001A46L;10Y1001A1001A47J
+IS,IS,ISL,IS,IS,Iceland,efta,false,true,false,false,
+LI,LI,LIE,LI,LI,Liechtenstein,efta,false,true,false,false,
+NO,NO,NOR,NO,NO,Norway,efta,false,true,false,false,10YNO-2--------T
+CH,CH,CHE,CH,CH,Switzerland,efta,false,true,false,false,
+AL,AL,ALB,AL,AL,Albania,candidate,false,false,true,false,
+BA,BA,BIH,BA,BA,Bosnia and Herzegovina,candidate,false,false,true,false,
+GE,GE,GEO,GE,GE,Georgia,candidate,false,false,true,false,
+MD,MD,MDA,MD,MD,Moldova,candidate,false,false,true,false,10Y1001A1001A990
+ME,ME,MNE,ME,ME,Montenegro,candidate,false,false,true,false,
+MK,MK,MKD,MK,MK,North Macedonia,candidate,false,false,true,false,
+RS,RS,SRB,RS,RS,Serbia,candidate,false,false,true,false,
+TR,TR,TUR,TR,TR,Türkiye,candidate,false,false,true,false,10YTR-TEIAS----W
+UA,UA,UKR,UA,UA,Ukraine,candidate,false,false,true,false,10YUA-WEPS-----0;10Y1001C--00003F
+XK,XK,XKX,XK,XK,Kosovo,candidate,false,false,true,false,
+GB,GB,GBR,UK,UK,United Kingdom,other,false,false,false,false,10YGB----------A
+US,US,USA,US,,United States,other,false,false,false,false,
+CN,CN,CHN,CN,,China,other,false,false,false,false,
+JP,JP,JPN,JP,,Japan,other,false,false,false,false,
+EU,EU,,EU,,European Union,aggregate,false,false,false,true,
+EU27_2020,EU27_2020,,EU27_2020,,"European Union (27 countries, 2020)",aggregate,false,false,false,true,
+EU27_2007,EU27_2007,,EU27_2007,,"European Union (27 countries, 2007)",aggregate,false,false,false,true,
+EU28,EU28,,EU28,,"European Union (28 countries)",aggregate,false,false,false,true,
+EU27,EU27,,EU27,,"European Union (27 countries)",aggregate,false,false,false,true,
+EA,EA,,EA,,Euro area,aggregate,false,false,false,true,
+EA19,EA19,,EA19,,"Euro area (19 countries)",aggregate,false,false,false,true,
+EA20,EA20,,EA20,,"Euro area (20 countries)",aggregate,false,false,false,true,
+EA21,EA21,,EA21,,"Euro area (21 countries)",aggregate,false,false,false,true,
+U2,U2,,U2,,Euro area (ECB),aggregate,false,false,false,true,
+OECD,OECD,,OECD,,OECD,aggregate,false,false,false,true,
+G20,G20,,G20,,G20,aggregate,false,false,false,true,

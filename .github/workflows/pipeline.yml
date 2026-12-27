@@ -1,0 +1,96 @@
+name: pipeline
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * *"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: uv sync --extra dev
+      - name: Lint
+        run: uv run ruff check src dagster_app tests api
+      - name: Offline tests
+        env:
+          EU_DATA_MODE: fixture
+          EU_DATA_STORAGE: local
+          API_BOOTSTRAP_KEY: test-key
+        run: uv run pytest -m "not live"
+      - name: Fixture pipeline, dbt test and Dagster materialize
+        env:
+          EU_DATA_MODE: fixture
+          EU_DATA_STORAGE: local
+          DAGSTER_HOME: ${{ github.workspace }}/.dagster
+          PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+          EU_DATA_WAREHOUSE: ${{ github.workspace }}/data/warehouse/eu_data.duckdb
+        run: |
+          mkdir -p "$DAGSTER_HOME" data/warehouse
+          uv run python scripts/build_fixtures.py
+          uv run eu-data run --mode fixture
+          uv run dbt test --project-dir dbt_project --profiles-dir dbt_project
+          uv run dagster asset materialize --select "*" -m dagster_app.definitions
+
+  daily:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ secrets.R2_BUCKET }}
+      ENTSOE_API_TOKEN: ${{ secrets.ENTSOE_API_TOKEN }}
+      AWS_REGION: auto
+      AWS_DEFAULT_REGION: auto
+      AWS_S3_ALLOW_UNSAFE_RENAME: "true"
+      DAGSTER_HOME: ${{ github.workspace }}/.dagster
+      PYTHONPATH: ${{ github.workspace }}/src:${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: uv sync --extra dev
+      - name: Choose live R2 or fixture fallback
+        id: mode
+        run: |
+          mkdir -p "$DAGSTER_HOME" data/warehouse
+          if [ -n "$R2_ENDPOINT" ] && [ -n "$R2_ACCESS_KEY_ID" ] && [ -n "$R2_SECRET_ACCESS_KEY" ] && [ -n "$R2_BUCKET" ]; then
+            echo "mode=live" >> "$GITHUB_OUTPUT"
+            echo "storage=s3" >> "$GITHUB_OUTPUT"
+            echo "EU_DATA_LAKE_URI=s3://${R2_BUCKET}" >> "$GITHUB_ENV"
+            echo "AWS_ACCESS_KEY_ID=${R2_ACCESS_KEY_ID}" >> "$GITHUB_ENV"
+            echo "AWS_SECRET_ACCESS_KEY=${R2_SECRET_ACCESS_KEY}" >> "$GITHUB_ENV"
+            echo "AWS_ENDPOINT_URL=${R2_ENDPOINT}" >> "$GITHUB_ENV"
+            echo "AWS_REGION=auto" >> "$GITHUB_ENV"
+            echo "AWS_DEFAULT_REGION=auto" >> "$GITHUB_ENV"
+            echo "AWS_S3_ALLOW_UNSAFE_RENAME=true" >> "$GITHUB_ENV"
+            echo "Live mode against Cloudflare R2"
+          else
+            echo "mode=fixture" >> "$GITHUB_OUTPUT"
+            echo "storage=local" >> "$GITHUB_OUTPUT"
+            echo "R2 secrets are not configured; falling back to fixture validation"
+          fi
+      - name: Materialize Dagster assets
+        env:
+          EU_DATA_MODE: ${{ steps.mode.outputs.mode }}
+          EU_DATA_STORAGE: ${{ steps.mode.outputs.storage }}
+        run: uv run dagster asset materialize --select "*" -m dagster_app.definitions
+      - name: Print ingest status
+        if: always()
+        run: |
+          if [ -f data/warehouse/ingest_status.json ]; then
+            echo "Ingest status report:"
+            cat data/warehouse/ingest_status.json
+          else
+            echo "data/warehouse/ingest_status.json was not written"
+          fi

@@ -1,0 +1,59 @@
+[project]
+name = "eu-data-platform"
+version = "0.3.0"
+description = "Open European public-data lakehouse: Delta Lake medallion, dbt, Dagster and an open FastAPI."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "dagster>=1.9",
+  "dagster-webserver>=1.9",
+  "dagster-dbt>=0.25",
+  "dbt-core>=1.8",
+  "dbt-duckdb>=1.8",
+  "deltalake>=0.22",
+  "duckdb>=1.1",
+  "pyarrow>=17",
+  "pandas>=2.2",
+  "pandera>=0.20",
+  "pydantic>=2.8",
+  "pydantic-settings>=2.4",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "httpx>=0.27",
+  "pyyaml>=6.0",
+  "python-dotenv>=1.0",
+  "boto3>=1.35",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "ruff>=0.6",
+]
+
+[project.scripts]
+eu-data = "eu_data_platform.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+markers = [
+  "live: optional live API smoke tests (set EU_DATA_LIVE_SMOKE=1)",
+]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "dagster_app", "tests", "api"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]

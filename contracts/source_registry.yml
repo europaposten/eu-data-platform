@@ -1,0 +1,429 @@
+# Central license and dataset registry.
+# Gold commercial exports keep only rows with _is_commercial_eligible = true.
+
+sources:
+  eurostat:
+    source_id: eurostat
+    license_id: EU-2011-833-EUROSTAT
+    commercial_reuse: true
+    attribution_template: "Eurostat, {dataset_code}, DOI: {doi}, accessed {access_date}. Eurostat has no responsibility for the processing."
+    homepage: https://ec.europa.eu/eurostat
+    commercial_geo_policy: eu27_efta_candidates_and_aggregates
+    excluded_trade:
+      declarant_countries: [CH, LI]
+      classifications: [HS, SITC, BEC, NSTR]
+      austria_cn8: true
+    datasets:
+      - dataset_code: prc_hicp_minr
+        indicator: hicp_annual_rate
+        frequency: M
+        unit_code: RCH_A
+        doi: 10.2908/prc_hicp_minr
+        trade_dataset: false
+        query:
+          coicop18: TOTAL
+          unit: RCH_A
+          sinceTimePeriod: "2024-01"
+      - dataset_code: une_rt_m
+        indicator: unemployment_rate
+        frequency: M
+        unit_code: PC_ACT
+        doi: 10.2908/une_rt_m
+        trade_dataset: false
+        query:
+          sex: T
+          age: TOTAL
+          unit: PC_ACT
+          s_adj: SA
+          sinceTimePeriod: "2024-01"
+      - dataset_code: nama_10_gdp
+        indicator: gdp_real_growth
+        frequency: A
+        unit_code: CLV_PCH_PRE
+        doi: 10.2908/nama_10_gdp
+        trade_dataset: false
+        query:
+          na_item: B1GQ
+          unit: CLV_PCH_PRE
+          sinceTimePeriod: "2018"
+      - dataset_code: namq_10_gdp
+        indicator: gdp_quarterly_growth
+        frequency: Q
+        unit_code: CLV_PCH_PRE
+        doi: 10.2908/namq_10_gdp
+        trade_dataset: false
+        query:
+          na_item: B1GQ
+          unit: CLV_PCH_PRE
+          s_adj: SCA
+          sinceTimePeriod: "2023-Q1"
+      - dataset_code: nrg_pc_204
+        indicator: household_electricity_price
+        frequency: S
+        unit_code: KWH
+        doi: 10.2908/nrg_pc_204
+        trade_dataset: false
+        query:
+          nrg_cons: KWH2500-4999
+          tax: I_TAX
+          currency: EUR
+          unit: KWH
+          sinceTimePeriod: "2022-S1"
+      - dataset_code: migr_asyappctza
+        indicator: asylum_applicants
+        frequency: A
+        unit_code: PER
+        doi: 10.2908/migr_asyappctza
+        trade_dataset: false
+        query:
+          citizen: TOTAL
+          applicant: TOTAL
+          sex: T
+          age: TOTAL
+          unit: PER
+          sinceTimePeriod: "2018"
+      - dataset_code: demo_pjan
+        indicator: population
+        frequency: A
+        unit_code: NR
+        doi: 10.2908/demo_pjan
+        trade_dataset: false
+        query:
+          sex: T
+          age: TOTAL
+          sinceTimePeriod: "2018"
+      - dataset_code: ext_st_sitc
+        live_dataset_code: ext_lt_intertrd
+        indicator: trade_sitc
+        frequency: A
+        unit_code: MIO_EUR
+        doi: 10.2908/ext_lt_intertrd
+        trade_dataset: true
+        classification: SITC
+        query:
+          sitc06: TOTAL
+          indic_et: MIO_EXP_VAL
+          partner: WORLD
+          sinceTimePeriod: "2023"
+
+  ecb:
+    source_id: ecb
+    license_id: ESCB-REUSE
+    commercial_reuse: true
+    attribution_template: "Source: ECB statistics."
+    homepage: https://data.ecb.europa.eu
+    preserve_raw_values: true
+    datasets:
+      - dataset_code: FM.D.U2.EUR.4F.KR.DFR.LEV
+        flow: FM
+        key: D.U2.EUR.4F.KR.DFR.LEV
+        indicator: ecb_deposit_facility_rate
+        frequency: D
+        unit_code: PC
+        geo_code: EA
+      - dataset_code: MIR.M.U2.B.A2C.AM.R.A.2250.EUR.N
+        flow: MIR
+        key: M.U2.B.A2C.AM.R.A.2250.EUR.N
+        indicator: mortgage_rate_ea
+        frequency: M
+        unit_code: PC
+        geo_code: EA
+      - dataset_code: HICP.M.U2.N.000000.4D0.ANR
+        flow: HICP
+        key: M.U2.N.000000.4D0.ANR
+        indicator: hicp_annual_rate_ea
+        frequency: M
+        unit_code: PC
+        geo_code: EA
+      - dataset_code: EXR.D.DKK.EUR.SP00.A
+        flow: EXR
+        key: D.DKK.EUR.SP00.A
+        indicator: eur_dkk
+        frequency: D
+        unit_code: DKK
+        geo_code: DK
+      - dataset_code: EXR.D.USD.EUR.SP00.A
+        flow: EXR
+        key: D.USD.EUR.SP00.A
+        indicator: eur_usd
+        frequency: D
+        unit_code: USD
+        geo_code: EA
+        # EUR/USD is an ECB reference rate published for the euro area, not a US statistical series.
+        commercial_override: true
+
+  dst:
+    source_id: dst
+    license_id: DST-FREE-REUSE
+    commercial_reuse: true
+    attribution_template: "StatBank.dk/{dataset_code}"
+    derived_attribution_template: "Egne beregninger på baggrund af data fra Danmarks Statistik. StatBank.dk/{dataset_code}"
+    homepage: https://www.statistikbanken.dk
+    datasets:
+      - dataset_code: PRIS9
+        indicator: dk_cpi_annual_rate
+        frequency: A
+        unit_code: PC
+        query:
+          table: PRIS9
+          variables:
+            - code: Tid
+              values: ["*"]
+      - dataset_code: AULAAR
+        indicator: dk_unemployment_rate
+        frequency: A
+        unit_code: PC
+        query:
+          table: AULAAR
+          variables:
+            - code: KØN
+              values: ["TOT"]
+            - code: PERPCT
+              values: ["L10"]
+            - code: Tid
+              values: ["*"]
+      - dataset_code: NAN1
+        indicator: dk_gdp_real_growth
+        frequency: A
+        unit_code: PC
+        query:
+          table: NAN1
+          variables:
+            - code: TRANSAKT
+              values: ["B1GQK"]
+            - code: PRISENHED
+              values: ["LAN_M"]
+            - code: Tid
+              values: ["*"]
+      - dataset_code: FOLK1A
+        indicator: dk_population
+        frequency: Q
+        unit_code: NR
+        query:
+          table: FOLK1A
+          variables:
+            - code: OMRÅDE
+              values: ["000"]
+            - code: KØN
+              values: ["TOT"]
+            - code: ALDER
+              values: ["IALT"]
+            - code: CIVILSTAND
+              values: ["TOT"]
+            - code: Tid
+              values: ["*"]
+
+  ep_opendata:
+    source_id: ep_opendata
+    license_id: EP-ODP-REUSE
+    commercial_reuse: true
+    attribution_template: "European Parliament Open Data Portal, {dataset_code}, accessed {access_date}."
+    homepage: https://data.europarl.europa.eu
+    forbidden_sources:
+      - howtheyvote.eu
+    datasets:
+      - dataset_code: meps
+        indicator: mep_directory
+      - dataset_code: plenary_decisions
+        indicator: plenary_votes
+
+  eea:
+    source_id: eea
+    license_id: CC-BY-4.0-EEA
+    commercial_reuse: true
+    attribution_template: "European Environment Agency (EEA), {dataset_code}, CC BY 4.0, accessed {access_date}."
+    homepage: https://www.eea.europa.eu
+    source_name: European Environment Agency
+    datasets:
+      - dataset_code: ghg_inventory_total
+        dataset_name: National GHG inventory totals
+        indicator: ghg_emissions_total
+        frequency: A
+        unit_code: GG_CO2E
+        doi: 10.2909/3b7fe76c-524a-439a-bfd2-a6e4046302a2
+        url: https://www.eea.europa.eu/en/datahub/datahubitem-view/3b7fe76c-524a-439a-bfd2-a6e4046302a2
+      - dataset_code: air_quality_pm10
+        dataset_name: Air quality PM10 country monthly mean
+        indicator: air_quality_pm10
+        frequency: M
+        unit_code: UG_M3
+        url: https://eeadmz1-downloads-webapp.azurewebsites.net/
+      - dataset_code: res_share_total
+        dataset_name: Approximated renewable energy share
+        indicator: renewable_energy_share
+        frequency: A
+        unit_code: PC
+        doi: 10.2909/c3dd020b-986d-4252-961e-8bdcd0deb9ee
+        url: https://www.eea.europa.eu/en/datahub/datahubitem-view/1fd08152-1371-4274-8091-b50467738376
+
+  oecd:
+    source_id: oecd
+    license_id: OECD-TERMS-DATA
+    commercial_reuse: true
+    flow_down_required: true
+    attribution_template: "OECD ({year}), {dataset_name}, {source}, {doi_or_url}, accessed {access_date}."
+    homepage: https://data-explorer.oecd.org
+    source_name: OECD Data Explorer
+    datasets:
+      - dataset_code: DF_KEI_CPI_GY
+        dataset_name: Key short-term economic indicators, CPI annual growth
+        agency: OECD.SDD.STES
+        dataflow: DSD_KEI@DF_KEI
+        key: DNK+DEU+FRA+USA.M.CP.GR._Z._Z.GY
+        indicator: oecd_cpi_annual_growth
+        frequency: M
+        unit_code: PC
+        start_period: "2025-01"
+        url: https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,DSD_KEI@DF_KEI
+      - dataset_code: DF_IALFS_UNE_M
+        dataset_name: Monthly unemployment rates
+        agency: OECD.SDD.TPS
+        dataflow: DSD_LFS@DF_IALFS_UNE_M
+        key: DNK+DEU+FRA+USA.UNE_LF_M.PT_LF_SUB._Z.Y._T.Y_GE15._Z.M
+        indicator: oecd_unemployment_rate
+        frequency: M
+        unit_code: PC
+        start_period: "2025-01"
+        url: https://sdmx.oecd.org/public/rest/data/OECD.SDD.TPS,DSD_LFS@DF_IALFS_UNE_M
+      - dataset_code: DF_QNA_GDP_GY
+        dataset_name: Quarterly real GDP growth
+        agency: OECD.SDD.NAD
+        dataflow: DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD
+        key: Q.Y.DNK+DEU+FRA.S1.S1.B1GQ._Z._Z._Z.PC.L.GY.
+        indicator: oecd_gdp_annual_growth
+        frequency: Q
+        unit_code: PC
+        start_period: "2024-Q1"
+        url: https://sdmx.oecd.org/public/rest/data/OECD.SDD.NAD,DSD_NAMAIN1@DF_QNA_EXPENDITURE_GROWTH_OECD
+
+  entsoe:
+    source_id: entsoe
+    license_id: CC-BY-4.0-ENTSOE
+    commercial_reuse: true
+    attribution_template: "ENTSO-E Transparency Platform, {dataset_code}, CC BY 4.0, accessed {access_date}."
+    homepage: https://transparency.entsoe.eu
+    source_name: ENTSO-E Transparency Platform
+    cc_by_articles: ["6.1.b", "12.1.g", "17.1.g"]
+    blocked_articles: ["12.1.d"]
+    excluded_countries: [MD, TR]
+    excluded_ua_items: [24, 26, 29, 30, 32, 33, 34, 35]
+    excluded_interconnectors: [BritNed, IFA, Nemo Link]
+    datasets:
+      - dataset_code: physical_flows
+        dataset_name: Cross-border physical flows
+        indicator: physical_flow
+        article: "12.1.g"
+        document_type: A11
+        data_item: 18
+        frequency: H
+        unit_code: MAW
+        cc_by: true
+        queries:
+          # DK1 <-> DE-LU bidding zone (50Hertz 10YDE-VE-------2 connects to DK2, not DK1)
+          - in_domain: 10YDK-1--------W
+            out_domain: 10Y1001A1001A82H
+          - in_domain: 10Y1001A1001A82H
+            out_domain: 10YDK-1--------W
+          # DK2 <-> DE-LU
+          - in_domain: 10YDK-2--------M
+            out_domain: 10Y1001A1001A82H
+          - in_domain: 10Y1001A1001A82H
+            out_domain: 10YDK-2--------M
+          # DK1 <-> NO2
+          - in_domain: 10YDK-1--------W
+            out_domain: 10YNO-2--------T
+          - in_domain: 10YNO-2--------T
+            out_domain: 10YDK-1--------W
+          # DK1 <-> SE3
+          - in_domain: 10YDK-1--------W
+            out_domain: 10Y1001A1001A46L
+          - in_domain: 10Y1001A1001A46L
+            out_domain: 10YDK-1--------W
+          # DK2 <-> SE4
+          - in_domain: 10YDK-2--------M
+            out_domain: 10Y1001A1001A47J
+          - in_domain: 10Y1001A1001A47J
+            out_domain: 10YDK-2--------M
+      - dataset_code: load_forecast_da
+        dataset_name: Day-ahead total load forecast
+        indicator: load_forecast_da
+        article: "6.1.b"
+        document_type: A65
+        process_type: A01
+        data_item: 1
+        frequency: H
+        unit_code: MAW
+        cc_by: true
+        bidding_zones: [10YDK-1--------W, 10YDK-2--------M]
+      - dataset_code: imbalance_prices
+        dataset_name: Imbalance prices
+        indicator: imbalance_price
+        article: "17.1.g"
+        document_type: A85
+        data_item: 27
+        frequency: H
+        unit_code: EUR_MWH
+        cc_by: true
+        control_areas: [10YDK-1--------W]
+      - dataset_code: day_ahead_prices
+        dataset_name: Day-ahead prices
+        indicator: day_ahead_price
+        article: "12.1.d"
+        document_type: A44
+        frequency: H
+        unit_code: EUR_MWH
+        cc_by: false
+        live_fetch: false
+      - dataset_code: ua_balancing_capacity
+        dataset_name: Procured balancing capacity
+        indicator: balancing_capacity
+        article: "17.1.b"
+        document_type: A81
+        data_item: 24
+        frequency: H
+        unit_code: MAW
+        cc_by: true
+        live_fetch: false
+
+  ted:
+    source_id: ted
+    license_id: EU-TED-REUSE
+    commercial_reuse: true
+    attribution_template: "Tenders Electronic Daily (TED), {dataset_code}, accessed {access_date}."
+    homepage: https://ted.europa.eu
+    source_name: Publications Office of the European Union
+    datasets:
+      - dataset_code: notices
+        dataset_name: Recent EU and Danish public procurement notices
+        indicator: ted_notice
+        url: https://api.ted.europa.eu/v3/notices/search
+
+  transparency_register:
+    source_id: transparency_register
+    license_id: EU-TR-REUSE
+    commercial_reuse: true
+    attribution_template: "EU Transparency Register, {dataset_code}, accessed {access_date}."
+    homepage: https://transparency-register.europa.eu
+    source_name: European Commission Transparency Register
+    datasets:
+      - dataset_code: organisations
+        dataset_name: Registered interest representatives
+        indicator: lobby_organisation
+        url: https://ec.europa.eu/transparencyregister/public/files/ODP/download/XML/latest
+
+  eu_sanctions:
+    source_id: eu_sanctions
+    license_id: EU-SANCTIONS-REUSE
+    commercial_reuse: true
+    attribution_template: "EU Sanctions Map / Financial Sanctions Files, {dataset_code}, accessed {access_date}."
+    homepage: https://www.sanctionsmap.eu
+    source_name: European Commission
+    datasets:
+      - dataset_code: consolidated
+        dataset_name: Consolidated EU financial sanctions listings
+        indicator: sanctions_listing
+        url: https://www.sanctionsmap.eu/api/v1/regime
+
+deferred_sources:
+  howtheyvote:
+    reason: ODbL share-alike. Not used in the commercial product.

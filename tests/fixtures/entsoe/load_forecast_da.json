@@ -1,0 +1,42 @@
+{
+  "document_type": "A65",
+  "article": "6.1.b",
+  "indicator": "load_forecast_da",
+  "unit_code": "MAW",
+  "series": [
+    {
+      "geo_code": "DK",
+      "in_domain": "DK",
+      "out_domain": null,
+      "interconnector": null,
+      "unit_code": "MAW",
+      "points": [
+        {
+          "period": "2026-12-18T00:00:00Z",
+          "value": 820.0
+        },
+        {
+          "period": "2026-12-18T01:00:00Z",
+          "value": 790.0
+        },
+        {
+          "period": "2026-12-18T02:00:00Z",
+          "value": 760.0
+        }
+      ]
+    },
+    {
+      "geo_code": "MD",
+      "in_domain": "MD",
+      "out_domain": null,
+      "interconnector": null,
+      "unit_code": "MAW",
+      "points": [
+        {
+          "period": "2026-12-18T00:00:00Z",
+          "value": 610.0
+        }
+      ]
+    }
+  ]
+}

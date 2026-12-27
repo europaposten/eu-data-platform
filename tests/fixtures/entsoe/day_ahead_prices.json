@@ -1,0 +1,25 @@
+{
+  "document_type": "A44",
+  "article": "12.1.d",
+  "indicator": "day_ahead_price",
+  "unit_code": "EUR_MWH",
+  "series": [
+    {
+      "geo_code": "DK",
+      "in_domain": "DK",
+      "out_domain": null,
+      "interconnector": null,
+      "unit_code": "EUR_MWH",
+      "points": [
+        {
+          "period": "2026-12-18T00:00:00Z",
+          "value": 81.5
+        },
+        {
+          "period": "2026-12-18T01:00:00Z",
+          "value": 79.2
+        }
+      ]
+    }
+  ]
+}

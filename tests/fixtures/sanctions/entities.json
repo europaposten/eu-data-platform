@@ -1,0 +1,106 @@
+{
+  "source": "eu_sanctions_map",
+  "fallback": true,
+  "fallback_reason": "Official FSF CSV/XML on webgate.ec.europa.eu now redirects to EU Login (ECAS).",
+  "results": [
+    {
+      "entity_id": "1001",
+      "name": "Example Person UKR",
+      "full_name": "Example Person UKR",
+      "entity_type": "person",
+      "programme": "UKR",
+      "regime_id": 36,
+      "regime_title": "Restrictive measures in respect of actions undermining Ukraine",
+      "listed_on": "2026-11-16",
+      "id_code": null
+    },
+    {
+      "entity_id": "1002",
+      "name": "Example Entity UKR",
+      "full_name": "Example Entity UKR LLC",
+      "entity_type": "entity",
+      "programme": "UKR",
+      "regime_id": 36,
+      "regime_title": "Restrictive measures in respect of actions undermining Ukraine",
+      "listed_on": "2026-10-12",
+      "id_code": null
+    },
+    {
+      "entity_id": "1003",
+      "name": "Example Person BLR",
+      "full_name": "Example Person BLR",
+      "entity_type": "person",
+      "programme": "BLR",
+      "regime_id": 2,
+      "regime_title": "Restrictive measures in view of the situation in Belarus",
+      "listed_on": "2026-07-23",
+      "id_code": null
+    },
+    {
+      "entity_id": "1004",
+      "name": "Example Person IRN",
+      "full_name": "Example Person IRN",
+      "entity_type": "person",
+      "programme": "IRN",
+      "regime_id": 18,
+      "regime_title": "Restrictive measures in view of the situation in Iran",
+      "listed_on": "2025-04-23",
+      "id_code": null
+    },
+    {
+      "entity_id": "1005",
+      "name": "Example Entity IRN",
+      "full_name": "Example Entity IRN",
+      "entity_type": "entity",
+      "programme": "IRN",
+      "regime_id": 18,
+      "regime_title": "Restrictive measures in view of the situation in Iran",
+      "listed_on": "2024-01-10",
+      "id_code": null
+    },
+    {
+      "entity_id": "1006",
+      "name": "Example Person HR",
+      "full_name": "Example Person HR",
+      "entity_type": "person",
+      "programme": "HR",
+      "regime_id": 50,
+      "regime_title": "Global human rights sanctions regime",
+      "listed_on": "2026-12-01",
+      "id_code": null
+    },
+    {
+      "entity_id": "1007",
+      "name": "Example Person CYB",
+      "full_name": "Example Person CYB",
+      "entity_type": "person",
+      "programme": "CYB",
+      "regime_id": 47,
+      "regime_title": "Restrictive measures against cyber-attacks",
+      "listed_on": "2026-11-16",
+      "id_code": null
+    },
+    {
+      "entity_id": "1008",
+      "name": "Example Group TAQA",
+      "full_name": "Example Group TAQA",
+      "entity_type": "group",
+      "programme": "TAQA",
+      "regime_id": 3,
+      "regime_title": "ISIL (Da'esh) and Al-Qaida",
+      "listed_on": "2022-03-30",
+      "id_code": null
+    },
+    {
+      "entity_id": "1009",
+      "name": "Nordic Fixture Holdings",
+      "full_name": "Nordic Fixture Holdings Ltd",
+      "entity_type": "entity",
+      "programme": "TEST",
+      "regime_id": 99,
+      "regime_title": "Fixture matching regime",
+      "listed_on": "2026-12-05",
+      "id_code": null
+    }
+  ]
+}

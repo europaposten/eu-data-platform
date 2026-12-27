@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ListOfIRPublicDetail>
+  <metaData>
+    <exportDate>2026-12-20T21:00:00.048+00:00</exportDate>
+    <numberOfIR>2</numberOfIR>
+  </metaData>
+  <resultList>
+    <interestRepresentative>
+      <identificationCode>448866528149-53</identificationCode>
+      <registrationDate>2017-08-30T07:33:23.401+00:00</registrationDate>
+      <lastUpdateDate>2026-09-17T06:30:44.596+00:00</lastUpdateDate>
+      <name>
+        <originalName>Anemone Technology</originalName>
+      </name>
+      <registrationCategory>Self-employed individuals</registrationCategory>
+      <headOffice>
+        <city>Roskilde</city>
+        <country>DENMARK</country>
+      </headOffice>
+      <members>
+        <membersFTE>0.25</membersFTE>
+      </members>
+      <EPAccreditedNumber>1</EPAccreditedNumber>
+      <interestRepresented>Advances interests of their clients</interestRepresented>
+      <financialData>
+        <closedYear>
+          <totalAnnualRevenue currency="€">
+            <range>
+              <min>200000</min>
+              <max>399999</max>
+            </range>
+          </totalAnnualRevenue>
+        </closedYear>
+      </financialData>
+    </interestRepresentative>
+    <interestRepresentative>
+      <identificationCode>333333333333-33</identificationCode>
+      <registrationDate>2010-01-20T00:00:00.000+00:00</registrationDate>
+      <lastUpdateDate>2026-09-30T00:00:00.000+00:00</lastUpdateDate>
+      <name>
+        <originalName>Dansk Industri</originalName>
+      </name>
+      <acronym>DI</acronym>
+      <registrationCategory>Trade and business associations</registrationCategory>
+      <headOffice>
+        <city>Copenhagen</city>
+        <country>DENMARK</country>
+      </headOffice>
+      <members>
+        <membersFTE>9.5</membersFTE>
+      </members>
+      <EPAccreditedNumber>6</EPAccreditedNumber>
+      <financialData>
+        <closedYear>
+          <totalBudget currency="€">
+            <absoluteCost>1850000</absoluteCost>
+          </totalBudget>
+        </closedYear>
+      </financialData>
+    </interestRepresentative>
+  </resultList>
+</ListOfIRPublicDetail>

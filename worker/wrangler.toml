@@ -1,0 +1,25 @@
+name = "eu-data-api"
+main = "src/index.ts"
+compatibility_date = "2026-12-21"
+account_id = "eb7ea7896986c41d3abab3d6ecef364d"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "DATA_LAKE"
+bucket_name = "eu-data-lake"
+
+[observability]
+enabled = true
+
+  [observability.logs]
+  enabled = true
+  head_sampling_rate = 1
+  invocation_logs = true
+
+  [observability.traces]
+  enabled = true
+  head_sampling_rate = 0.05
+
+# Secret (do not put values here):
+#   wrangler secret put API_KEYS_JSON
+# Optional R2 object: keys/registry.json
