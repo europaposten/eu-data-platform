@@ -637,3 +637,32 @@ describe("routing", () => {
     expect(response.headers.get("access-control-allow-headers")).toContain("X-API-Key");
   });
 });
+
+
+describe("open standards and security endpoints", () => {
+  it("serves OpenAPI 3.1 specification at /openapi.json with security headers", async () => {
+    const env: Env = { DATA_LAKE: new MemoryR2Bucket() as unknown as R2Bucket };
+    const response = await worker.fetch(new Request("https://api.europaposten.dk/openapi.json"), env);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("application/json");
+    expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(response.headers.get("referrer-policy")).toBe("no-referrer");
+    const body = (await response.json()) as { openapi: string; paths: Record<string, unknown> };
+    expect(body.openapi).toBe("3.1.0");
+    expect(body.paths["/v1/marts/{mart}"]).toBeDefined();
+    expect(body.paths["/v1/datapackage.json"]).toBeDefined();
+  });
+
+  it("serves RFC 9116 security.txt at /.well-known/security.txt", async () => {
+    const env: Env = { DATA_LAKE: new MemoryR2Bucket() as unknown as R2Bucket };
+    const response = await worker.fetch(
+      new Request("https://api.europaposten.dk/.well-known/security.txt"),
+      env,
+    );
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toContain("text/plain");
+    const text = await response.text();
+    expect(text).toContain("Contact: mailto:");
+    expect(text).toContain("Policy: https://github.com/europaposten/eu-data-platform/blob/main/SECURITY.md");
+  });
+});
