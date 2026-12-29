@@ -3,15 +3,9 @@ name = "eu-data-platform"
 version = "0.3.0"
 description = "Open European public-data lakehouse: Delta Lake medallion, dbt, Dagster and an open FastAPI."
 readme = "README.md"
-license = "Apache-2.0"
+license = { file = "LICENSE" }
 authors = [{ name = "Silas Grasø", email = "silasgraso@gmail.com" }]
 requires-python = ">=3.12"
-
-[project.urls]
-Homepage = "https://api.europaposten.dk"
-Documentation = "https://api.europaposten.dk/docs"
-Repository = "https://github.com/europaposten/eu-data-platform"
-Issues = "https://github.com/europaposten/eu-data-platform/issues"
 dependencies = [
   "dagster>=1.9",
   "dagster-webserver>=1.9",
@@ -32,6 +26,12 @@ dependencies = [
   "python-dotenv>=1.0",
   "boto3>=1.35",
 ]
+
+[project.urls]
+Homepage = "https://api.europaposten.dk"
+Documentation = "https://api.europaposten.dk/docs"
+Repository = "https://github.com/europaposten/eu-data-platform"
+Issues = "https://github.com/europaposten/eu-data-platform/issues"
 
 [project.optional-dependencies]
 dev = [
