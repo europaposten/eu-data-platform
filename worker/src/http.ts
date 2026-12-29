@@ -77,6 +77,9 @@ export function buildHeaders(headers: DataHeaders): Headers {
     "X-Data-Source": headers.source,
     "X-Plan": headers.plan,
     "X-Flow-Down-Required": headers.flowDown ? "true" : "false",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
   });
   if (headers.preview) {
     result.set("X-Preview", "true");

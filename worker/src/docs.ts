@@ -332,6 +332,8 @@ const DOCS_HTML = `<!DOCTYPE html>
                 <tr><td><code>GET /v1/marts/{mart}</code></td><td>Open</td><td>Gold mart extract in JSON or CSV. Default <code>limit=1000</code>, maximum 1000 rows per request.</td></tr>
                 <tr><td><code>GET /v1/marts/{mart}?preview=true</code></td><td>Open</td><td>Catalog Explorer preview, maximum 20 rows.</td></tr>
                 <tr><td><code>GET /v1/signals/latest</code></td><td>Open</td><td>Latest daily news signals as markdown or JSON.</td></tr>
+                <tr><td><code>GET /openapi.json</code></td><td>Open</td><td>Machine-readable OpenAPI 3.1 specification for all public endpoints.</td></tr>
+                <tr><td><code>GET /.well-known/security.txt</code></td><td>Open</td><td>RFC 9116 vulnerability disclosure metadata.</td></tr>
               </tbody>
             </table>
           </div>

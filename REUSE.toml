@@ -1,0 +1,10 @@
+version = 1
+SPDX-PackageName = "eu-data-platform"
+SPDX-PackageSupplier = "Silas Grasø <silasgraso@gmail.com>"
+SPDX-PackageDownloadLocation = "https://github.com/europaposten/eu-data-platform"
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Silas Grasø"
+SPDX-License-Identifier = "Apache-2.0"

@@ -7,6 +7,8 @@ import { handleDocs, handlePricingRedirect } from "./docs";
 import { handleLanding } from "./landing";
 import { handleMart } from "./marts";
 import { handleOntology } from "./ontology";
+import { handleOpenApi } from "./openapi";
+import { handleSecurityTxt } from "./security";
 import { handleSignals } from "./signals";
 
 function methodNotAllowed(): Response {
@@ -37,6 +39,12 @@ export async function handleRequest(
     }
     if (path === "/docs") {
       return handleDocs();
+    }
+    if (path === "/openapi.json") {
+      return handleOpenApi();
+    }
+    if (path === "/.well-known/security.txt") {
+      return handleSecurityTxt();
     }
     if (path === "/favicon.ico") {
       return new Response(null, {

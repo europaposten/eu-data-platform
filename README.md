@@ -130,7 +130,7 @@ curl "https://api.europaposten.dk/v1/datapackage.json"
 
 Silver keeps every row and sets `_is_commercial_eligible`, `_source_attribution` and `_license_id`. Gold marts published to the API, exports and Delta Sharing keep rows that pass the upstream reuse rules (`WHERE _is_commercial_eligible = true`).
 
-Platform source code is licensed under [Apache-2.0](LICENSE). Data remain under the upstream open-data licenses above.
+Platform source code is licensed under [Apache-2.0](LICENSE) and complies with [REUSE 3.3](REUSE.toml). Data remain under the upstream open-data licenses above.
 
 ## Upgrade path
 
@@ -173,6 +173,8 @@ Public Worker (`https://api.europaposten.dk`):
 - `GET /v1/datapackage.json`
 - `GET /v1/marts/{mart}` (`country`, `format=csv|json`, `limit` max 1000, `offset`, `preview=true` capped at 20 rows)
 - `GET /v1/signals/latest`
+- `GET /openapi.json` OpenAPI 3.1 specification
+- `GET /.well-known/security.txt` RFC 9116 vulnerability disclosure
 
 Local FastAPI also serves `/health`, `/v1/datasets`, `/v1/charts/{chart_id}` and `/v1/signals`. Data responses carry `X-Data-License` and `X-Flow-Down-Required`.
 
@@ -194,3 +196,14 @@ Deploy from GitHub Actions requires secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLA
 ## Tests
 
 CI runs offline on deterministic fixtures. Live calls are marked `live` and skipped unless `EU_DATA_LIVE_SMOKE=1`. License-filter tests prove that ENTSO-E day-ahead prices and excluded countries or interconnectors do not reach published Gold tables. Connector unit tests parse mocked fixtures without calling live APIs.
+
+## Governance and documentation
+
+- [Self-Hosting Guide](docs/SELF_HOSTING.md)
+- [Privacy](docs/PRIVACY.md)
+- [Accessibility Statement](docs/ACCESSIBILITY.md)
+- [Roadmap](ROADMAP.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security Policy](SECURITY.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Changelog](CHANGELOG.md)
