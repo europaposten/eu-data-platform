@@ -698,6 +698,53 @@ def _sanctions_rows(record: dict[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
+MACRO_SOURCE_IDS = ("eurostat", "ecb", "dst", "eea", "oecd")
+
+
+def _retain_previous_macro_sources(
+    storage: LakeStorage,
+    records: list[dict[str, Any]],
+    macro: list[dict[str, Any]],
+) -> pd.DataFrame | None:
+    """Keep previous Silver rows for macro sources that delivered nothing this run."""
+    delivered = {record["source_id"] for record in records}
+    missing = [source_id for source_id in MACRO_SOURCE_IDS if source_id not in delivered]
+    if not missing or not storage.delta_exists("silver/macro_observations"):
+        return None
+    try:
+        previous = storage.read_delta("silver/macro_observations").to_pandas()
+    except Exception as exc:
+        print(f"WARNING: could not read previous Silver macro_observations: {exc}")
+        return None
+    if previous.empty or "source_id" not in previous.columns:
+        return None
+    kept = previous[previous["source_id"].isin(missing)]
+    if kept.empty:
+        return None
+    print(
+        "WARNING: keeping previous Silver rows for macro sources without new data: "
+        + ", ".join(sorted(set(kept["source_id"])))
+    )
+    return kept
+
+
+def _keep_previous_if_empty(
+    storage: LakeStorage, name: str, frame: pd.DataFrame
+) -> pd.DataFrame:
+    """Do not replace a non-empty Silver table with an empty one."""
+    if not frame.empty or not storage.delta_exists(f"silver/{name}"):
+        return frame
+    try:
+        previous = storage.read_delta(f"silver/{name}").to_pandas()
+    except Exception as exc:
+        print(f"WARNING: could not read previous Silver {name}: {exc}")
+        return frame
+    if previous.empty:
+        return frame
+    print(f"WARNING: keeping previous Silver {name} ({len(previous)} rows); no new data")
+    return previous
+
+
 def build_silver(
     settings: Settings | None = None,
     storage: LakeStorage | None = None,
@@ -732,10 +779,17 @@ def build_silver(
         elif record["source_id"] == "eu_sanctions":
             sanctions.extend(_sanctions_rows(record))
 
-    if not macro:
-        raise RuntimeError("Silver macro_observations is empty")
-
+    retained = _retain_previous_macro_sources(storage, records, macro)
     macro_frame = pd.DataFrame(macro)
+    if retained is not None:
+        macro_frame = (
+            pd.concat([macro_frame, retained], ignore_index=True)
+            if not macro_frame.empty
+            else retained.reset_index(drop=True)
+        )
+
+    if macro_frame.empty:
+        raise RuntimeError("Silver macro_observations is empty")
     # ECB rule: raw obs_value is the published number. Derived changes live in obs_value_derived.
     validate_frame(macro_frame, MACRO_SCHEMA)
     storage.write_delta(
@@ -746,6 +800,7 @@ def build_silver(
     energy_frame = pd.DataFrame(energy) if energy else _empty_energy_frame()
     if not energy_frame.empty:
         validate_frame(energy_frame, ENERGY_SCHEMA)
+    energy_frame = _keep_previous_if_empty(storage, "energy_observations", energy_frame)
     storage.write_delta(
         "silver/energy_observations",
         pa.Table.from_pandas(energy_frame, preserve_index=False),
@@ -763,14 +818,17 @@ def build_silver(
         validate_frame(vote_frame, VOTE_SCHEMA)
     if not member_frame.empty:
         validate_frame(member_frame, MEMBER_VOTE_SCHEMA)
+    mep_frame = _keep_previous_if_empty(storage, "parliament_meps", mep_frame)
     storage.write_delta(
         "silver/parliament_meps",
         pa.Table.from_pandas(mep_frame, preserve_index=False),
     )
+    vote_frame = _keep_previous_if_empty(storage, "parliament_votes", vote_frame)
     storage.write_delta(
         "silver/parliament_votes",
         pa.Table.from_pandas(vote_frame, preserve_index=False),
     )
+    member_frame = _keep_previous_if_empty(storage, "parliament_member_votes", member_frame)
     storage.write_delta(
         "silver/parliament_member_votes",
         pa.Table.from_pandas(member_frame, preserve_index=False),
@@ -787,14 +845,17 @@ def build_silver(
         validate_frame(lobby_frame, LOBBY_SCHEMA)
     if not sanctions_frame.empty:
         validate_frame(sanctions_frame, SANCTIONS_SCHEMA)
+    ted_frame = _keep_previous_if_empty(storage, "ted_notices", ted_frame)
     storage.write_delta(
         "silver/ted_notices",
         pa.Table.from_pandas(ted_frame, preserve_index=False),
     )
+    lobby_frame = _keep_previous_if_empty(storage, "lobby_organisations", lobby_frame)
     storage.write_delta(
         "silver/lobby_organisations",
         pa.Table.from_pandas(lobby_frame, preserve_index=False),
     )
+    sanctions_frame = _keep_previous_if_empty(storage, "sanctions_entities", sanctions_frame)
     storage.write_delta(
         "silver/sanctions_entities",
         pa.Table.from_pandas(sanctions_frame, preserve_index=False),

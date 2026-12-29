@@ -40,6 +40,10 @@ EP_FORMAT = "application/ld+json"
 EP_HEADERS = {"Accept": "application/ld+json"}
 OECD_BASE = "https://sdmx.oecd.org/public/rest/data"
 ENTSOE_BASE = "https://web-api.tp.entsoe.eu/api"
+# api.statbank.dk has had slow connection setup from hosted runners; allow more
+# time per attempt and more attempts before the source is treated as down.
+DST_TIMEOUT_SECONDS = 90.0
+DST_RETRIES = 7
 
 
 def _now() -> datetime:
@@ -143,6 +147,8 @@ def fetch_dst(settings: Settings, dataset: dict[str, Any]) -> tuple[Any, str, in
         DST_DATA,
         json_body=body,
         headers={"Content-Type": "application/json"},
+        timeout=DST_TIMEOUT_SECONDS,
+        retries=DST_RETRIES,
     )
     return payload, DST_DATA, status, headers.get("etag")
 
@@ -405,6 +411,124 @@ def fetch_entsoe(
     return payload, last_url, last_status, None
 
 
+INGEST_STATUS_LAKE_PATH = "status/ingest_status.json"
+
+SOURCE_IDS = (
+    "eurostat",
+    "ecb",
+    "dst",
+    "ep_opendata",
+    "eea",
+    "oecd",
+    "ted",
+    "transparency_register",
+    "eu_sanctions",
+    "entsoe",
+)
+
+
+def _record_from_bronze_file(stored: dict[str, Any]) -> dict[str, Any]:
+    payload = stored["payload"]
+    return {
+        "ingested_at": stored["ingested_at"],
+        "source_id": stored["source_id"],
+        "dataset_code": stored["dataset_code"],
+        "source_url": stored.get("source_url", ""),
+        "etag": stored.get("etag"),
+        "payload_sha256": stored.get("payload_sha256") or _sha256(payload),
+        "http_status": stored.get("http_status", 200),
+        "payload_json": json.dumps(payload, ensure_ascii=False),
+    }
+
+
+def _latest_stored_bronze(
+    storage: LakeStorage, source_id: str, dataset_code: str
+) -> dict[str, Any] | None:
+    """Return the newest Bronze payload kept for one dataset, if any."""
+    prefix = f"bronze/{source_id}/{dataset_code}"
+    try:
+        files = [name for name in storage.list_files(prefix) if name.endswith(".json")]
+    except Exception as exc:  # listing failures must not stop the pipeline
+        print(f"WARNING: could not list previous Bronze files for {prefix}: {exc}")
+        return None
+    best: dict[str, Any] | None = None
+    # Paths contain ingest_date=YYYY-MM-DD, so the reverse order starts with the newest day.
+    for name in sorted(files, reverse=True):
+        try:
+            stored = storage.read_json(name)
+        except Exception:
+            continue
+        if not isinstance(stored, dict) or "payload" not in stored:
+            continue
+        if best is None or str(stored.get("ingested_at", "")) > str(best.get("ingested_at", "")):
+            best = stored
+        day = name.split("ingest_date=", 1)[-1][:10]
+        if best is not None and day < str(best.get("ingested_at", ""))[:10]:
+            break
+    return best
+
+
+def _expected_datasets(
+    registry: dict[str, Any], source_id: str, *, live: bool = False
+) -> list[str]:
+    if source_id == "ep_opendata":
+        return ["meps", "plenary_decisions"]
+    source = (registry.get("sources") or {}).get(source_id) or {}
+    return [
+        str(item["dataset_code"])
+        for item in source.get("datasets") or []
+        # Datasets with live_fetch: false are only loaded from fixtures.
+        if not (live and item.get("live_fetch") is False)
+    ]
+
+
+def carry_forward_missing(
+    records: list[dict[str, Any]],
+    report: list[dict[str, Any]],
+    registry: dict[str, Any],
+    storage: LakeStorage,
+) -> list[dict[str, Any]]:
+    """Reuse the last stored Bronze payload for datasets missing from this run.
+
+    A source that is down, times out or only returns part of its datasets keeps its
+    last good data instead of disappearing from Silver. The reused records keep
+    their original ingested_at, so freshness still shows the real age.
+    """
+    present = {(record["source_id"], record["dataset_code"]) for record in records}
+    by_source = {item["source_id"]: item for item in report}
+    carried: list[dict[str, Any]] = []
+    for source_id in SOURCE_IDS:
+        entry = by_source.get(source_id)
+        if entry is None:
+            entry = _status_entry(source_id, "failed", detail="no ingest result")
+            report.append(entry)
+            by_source[source_id] = entry
+        expected = _expected_datasets(registry, source_id, live=storage.settings.is_live)
+        seen = {code for (src, code) in present if src == source_id}
+        missing = [code for code in expected if code not in seen]
+        # Datasets that are not listed in the registry but were stored earlier.
+        if not expected:
+            missing = []
+        restored: list[str] = []
+        kept_since: list[str] = []
+        for dataset_code in missing:
+            stored = _latest_stored_bronze(storage, source_id, dataset_code)
+            if stored is None:
+                continue
+            record = _record_from_bronze_file(stored)
+            carried.append(record)
+            restored.append(dataset_code)
+            kept_since.append(str(record["ingested_at"]))
+        entry["carried_forward"] = restored
+        entry["last_good_ingested_at"] = min(kept_since) if kept_since else None
+        if restored and entry["status"] in {"failed", "skipped"}:
+            entry["status"] = "degraded"
+        elif restored and entry["status"] == "ok":
+            entry["status"] = "degraded"
+        elif entry["status"] == "failed" and not restored and not seen:
+            entry["status"] = "failed"
+    return carried
+
 def _status_entry(
     source_id: str,
     status: str,
@@ -557,6 +681,14 @@ def ingest_all(
     for record in records:
         _persist(storage, record)
 
+    carried = carry_forward_missing(records, report, registry, storage)
+    if carried:
+        print(
+            "WARNING: reusing last stored Bronze payloads for "
+            + ", ".join(sorted({f"{r['source_id']}/{r['dataset_code']}" for r in carried}))
+        )
+    records.extend(carried)
+
     table = pa.Table.from_pylist(records)
     storage.write_delta("bronze/raw_payloads", table, mode="overwrite")
     manifest = settings.repo_root / "data" / "warehouse" / "bronze_manifest.json"
@@ -575,6 +707,10 @@ def ingest_all(
         "sources": report,
     }
     status_path.write_text(json.dumps(status_payload, indent=2), encoding="utf-8")
+    try:
+        storage.write_json(INGEST_STATUS_LAKE_PATH, status_payload)
+    except Exception as exc:
+        print(f"WARNING: could not store ingest status in the lake: {exc}")
     if settings.is_live:
         print("Live ingest status:")
         print(json.dumps(status_payload, indent=2))

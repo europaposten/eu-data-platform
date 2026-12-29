@@ -18,6 +18,7 @@ from eu_data_platform.api.auth import (
     require_tenant,
 )
 from eu_data_platform.api.query import (
+    _mart_source_health,
     catalog_payload,
     filter_mart,
     json_records,
@@ -25,6 +26,7 @@ from eu_data_platform.api.query import (
     license_headers,
     load_mart,
     serialize_mart,
+    source_status_report,
 )
 from eu_data_platform.config import load_settings
 from eu_data_platform.export.datapackage import build_datapackage, local_datapackage_path
@@ -210,6 +212,7 @@ def mart(
             "meta": {
                 **_meta(rows if rows else json_records(frame.head(20))),
                 "open_access": True,
+                "source_health": _mart_source_health(mart_name, source_status_report()),
             },
         }
         if principal is not None:

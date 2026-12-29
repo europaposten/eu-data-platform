@@ -13,6 +13,7 @@ import pyarrow.parquet as pq
 
 from eu_data_platform.config import Settings, load_settings
 from eu_data_platform.licenses.rules import load_registry
+from eu_data_platform.storage.backend import get_storage
 from eu_data_platform.warehouse import GOLD_TABLES, gold_frame, warehouse_ready
 
 MART_META: dict[str, dict[str, Any]] = {
@@ -237,10 +238,45 @@ def filter_mart(
     return filtered.reset_index(drop=True)
 
 
+def source_status_report(settings: Settings | None = None) -> dict[str, Any]:
+    """Latest per-source health written by the pipeline, or an empty report."""
+    settings = settings or load_settings()
+    local = settings.warehouse_path.parent / "source_status.json"
+    if local.exists():
+        try:
+            return json.loads(local.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+    try:
+        storage = get_storage(settings)
+        return storage.read_json("status/source_status.json")
+    except Exception:
+        return {}
+
+
+def _mart_source_health(mart_name: str, report: dict[str, Any]) -> dict[str, Any]:
+    by_source = {item["source_id"]: item for item in report.get("sources", [])}
+    states = {
+        source_id: by_source[source_id]["status"]
+        for source_id in MART_META[mart_name]["sources"]
+        if source_id in by_source
+    }
+    if not states:
+        health = "unknown"
+    elif any(state in {"stale", "missing"} for state in states.values()):
+        health = "stale"
+    elif any(state == "degraded" for state in states.values()):
+        health = "degraded"
+    else:
+        health = "ok"
+    return {"status": health, "sources": states}
+
+
 def catalog_payload(settings: Settings | None = None) -> dict[str, Any]:
     settings = settings or load_settings()
     registry = load_registry()
     marts = []
+    status_report = source_status_report(settings)
     for name in GOLD_TABLES:
         meta = MART_META[name]
         try:
@@ -267,6 +303,7 @@ def catalog_payload(settings: Settings | None = None) -> dict[str, Any]:
                 "flow_down_required": bool(flow_down or "oecd" in meta["sources"]),
                 "row_count": int(len(frame)),
                 "freshness": _freshness(frame) if not frame.empty else None,
+                "source_health": _mart_source_health(name, status_report),
                 "filters": meta["filters"],
                 "open_access": True,
             }
@@ -276,6 +313,11 @@ def catalog_payload(settings: Settings | None = None) -> dict[str, Any]:
         "storage": settings.storage,
         "lake_uri": settings.lake_uri,
         "marts": marts,
+        "source_status": {
+            "overall": status_report.get("overall", "unknown"),
+            "generated_at": status_report.get("generated_at"),
+            "degraded_sources": status_report.get("degraded_sources", []),
+        },
         "sources": [
             {
                 "source_id": source_id,
