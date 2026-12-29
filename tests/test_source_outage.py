@@ -4,6 +4,7 @@ import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+import httpx
 import pandas as pd
 import pyarrow as pa
 import pytest
@@ -39,39 +40,51 @@ def _gold_rows(settings, table: str) -> int:
     return len(get_storage(settings).read_delta(f"gold/{table}").to_pandas())
 
 
-LIVE_FETCHERS = {
-    "fetch_eurostat": bronze.fetch_eurostat,
-    "fetch_ecb": bronze.fetch_ecb,
-    "fetch_dst": bronze.fetch_dst,
-    "fetch_ep": bronze.fetch_ep,
-    "fetch_eea": bronze.fetch_eea,
-    "fetch_oecd": bronze.fetch_oecd,
-    "fetch_ted": bronze.fetch_ted,
-    "fetch_transparency": bronze.fetch_transparency,
-    "fetch_sanctions": bronze.fetch_sanctions,
-    "fetch_entsoe": bronze.fetch_entsoe,
-}
+FIXTURE_FETCHERS = (
+    "fetch_eurostat",
+    "fetch_ecb",
+    "fetch_dst",
+    "fetch_ep",
+    "fetch_eea",
+    "fetch_oecd",
+    "fetch_ted",
+    "fetch_transparency",
+    "fetch_sanctions",
+    "fetch_entsoe",
+)
+
+
+def _no_network(*args, **kwargs):
+    raise AssertionError("offline outage tests must not call upstream APIs")
 
 
 @pytest.fixture
 def live_like(platform: Path, monkeypatch: pytest.MonkeyPatch):
     """Fixture payloads, but source failures are tolerated as in live mode."""
-    monkeypatch.setattr(config_module.Settings, "is_live", property(lambda self: True))
+    state = {"fetching_fixture": False}
+    monkeypatch.setattr(
+        config_module.Settings,
+        "is_live",
+        property(lambda self: not state["fetching_fixture"]),
+    )
     monkeypatch.setenv("ENTSOE_API_TOKEN", "fixture-token")
-    originals = dict(LIVE_FETCHERS)
 
-    def entsoe_from_fixture(settings, dataset):
-        payload = json.loads(
-            (settings.fixture_dir / "entsoe" / f"{dataset['dataset_code']}.json").read_text(
-                encoding="utf-8"
-            )
-        )
-        return payload, f"fixture://entsoe/{dataset['dataset_code']}", 200, None
+    def from_fixture(fetcher):
+        def fetch(settings, *args, **kwargs):
+            previous = state["fetching_fixture"]
+            state["fetching_fixture"] = True
+            try:
+                return fetcher(settings, *args, **kwargs)
+            finally:
+                state["fetching_fixture"] = previous
 
-    monkeypatch.setattr(bronze, "fetch_entsoe", entsoe_from_fixture)
-    originals["fetch_entsoe"] = entsoe_from_fixture
+        return fetch
+
+    for name in FIXTURE_FETCHERS:
+        monkeypatch.setattr(bronze, name, from_fixture(getattr(bronze, name)))
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", _no_network)
     run_pipeline()
-    return originals
+    yield
 
 
 def test_parliament_outage_keeps_last_good_data_and_publishes(
