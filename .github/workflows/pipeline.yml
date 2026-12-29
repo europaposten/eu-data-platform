@@ -94,3 +94,7 @@ jobs:
           else
             echo "data/warehouse/ingest_status.json was not written"
           fi
+          if [ -f data/warehouse/source_status.json ]; then
+            echo "Source health report:"
+            cat data/warehouse/source_status.json
+          fi

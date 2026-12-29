@@ -111,6 +111,36 @@ class LakeStorage:
         table = DeltaTable(self.uri(relative), storage_options=self.storage_options())
         return table.to_pyarrow_table(engine="datafusion")
 
+    def list_files(self, relative_prefix: str) -> list[str]:
+        """Return lake-relative paths of files stored under a prefix."""
+        target = self.uri(relative_prefix)
+        base = self.uri()
+        if self.storage == "local":
+            root = Path(target)
+            if not root.exists():
+                return []
+            base_path = Path(base)
+            return sorted(
+                str(path.relative_to(base_path)).replace(os.sep, "/")
+                for path in root.rglob("*")
+                if path.is_file()
+            )
+        client = self._s3_client()
+        bucket, key_prefix = self._split_s3(target)
+        _, base_prefix = self._split_s3(base if base.endswith("/") else base + "/")
+        found: list[str] = []
+        paginator = client.get_paginator("list_objects_v2")
+        for page in paginator.paginate(Bucket=bucket, Prefix=key_prefix.rstrip("/") + "/"):
+            for item in page.get("Contents", []):
+                key = item["Key"]
+                if base_prefix and key.startswith(base_prefix):
+                    key = key[len(base_prefix):]
+                found.append(key)
+        return sorted(found)
+
+    def read_json(self, relative: str) -> Any:
+        return json.loads(self.read_bytes(relative).decode("utf-8"))
+
     def delta_exists(self, relative: str) -> bool:
         try:
             DeltaTable(self.uri(relative), storage_options=self.storage_options())
