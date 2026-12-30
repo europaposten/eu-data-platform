@@ -32,6 +32,18 @@ describe("site guide", () => {
     expect(data.records.llms_txt).toBe("https://api.europaposten.dk/llms.txt");
   });
 
+  it("serves the guide page and the full guide", async () => {
+    for (const path of ["/for-ai", "/for-ai/"]) {
+      const response = await get(path);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toContain("text/html");
+      expect(await response.text()).toContain("/v1/marts/eu_macro_panel");
+    }
+    const full = await get("/llms-full.txt");
+    expect(full.status).toBe(200);
+    expect(await full.text()).toContain("## Full plain-text record");
+  });
+
   it("serves the plain-text record and uses the request host", async () => {
     const response = await get("/for-ai.txt", "api.theeuropost.eu");
     expect(response.status).toBe(200);

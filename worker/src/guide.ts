@@ -165,3 +165,76 @@ export function renderForAiTxt(origin: string): string {
   ];
   return out.join("\n");
 }
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export function renderForAiHtml(origin: string): string {
+  const rec = guideRecord(origin);
+  const e = escapeHtml;
+  const endpoints = rec.endpoints
+    .map((x) => `<li><a href="${e(origin + x.path.replace("{mart}", "eu_macro_panel"))}"><code>${e(x.path)}</code></a>: ${e(x.description)}</li>`)
+    .join("\n");
+  const datasets = rec.datasets
+    .map((d) => `<li><a href="${e(d.endpoint)}"><code>${e(d.name)}</code></a>: ${e(d.description)}</li>`)
+    .join("\n");
+  const citation = CITATION.map((c) => `<li>${e(c)}</li>`).join("\n");
+  const notes = rec.notes.map((n) => `<li>${e(n)}</li>`).join("\n");
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>eu_data_platform API: site guide</title>
+<meta name="description" content="Short guide to the eu_data_platform API: endpoints, datasets, access, licence and citation.">
+<link rel="canonical" href="${e(origin)}/for-ai">
+<link rel="alternate" type="application/json" href="/for-ai.json">
+<link rel="alternate" type="text/plain" href="/for-ai.txt">
+<style>body{font-family:system-ui,sans-serif;max-width:52rem;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1b232c}code{background:#eef2f5;padding:0 .25rem}</style>
+</head>
+<body>
+<h1>eu_data_platform API</h1>
+<p>${e(rec.description)}</p>
+<h2>Key facts</h2>
+<table>
+<tr><th>Access</th><td>Open, read-only, no API key. GET, HEAD and OPTIONS. CORS: *.</td></tr>
+<tr><th>Licence</th><td>${e(rec.license.summary)} <a href="${e(origin)}/docs">Details</a></td></tr>
+<tr><th>Publisher</th><td>${e(rec.publisher)}</td></tr>
+<tr><th>Row limits</th><td>${e(rec.access.row_limits.note)} Default and maximum: 1000 rows per page.</td></tr>
+</table>
+<h2>Endpoints</h2>
+<ul>
+${endpoints}
+</ul>
+<h2>Datasets</h2>
+<ul>
+${datasets}
+</ul>
+<h2>Citation</h2>
+<ul>
+${citation}
+</ul>
+<h2>Notes</h2>
+<ul>
+${notes}
+</ul>
+<h2>Machine-readable files</h2>
+<ul>
+<li><a href="${e(origin)}/llms.txt">llms.txt</a>: short guide.</li>
+<li><a href="${e(origin)}/llms-full.txt">llms-full.txt</a>: the guide with the full plain-text record.</li>
+<li><a href="${e(origin)}/for-ai.json">for-ai.json</a>: structured record.</li>
+<li><a href="${e(origin)}/for-ai.txt">for-ai.txt</a>: plain-text record.</li>
+</ul>
+</body>
+</html>
+`;
+}
+
+export function renderLlmsFull(origin: string): string {
+  return renderLlms(origin).trimEnd() + "\n\n## Full plain-text record\n\n" + renderForAiTxt(origin);
+}
