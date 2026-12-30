@@ -9,6 +9,8 @@ import { handleMart } from "./marts";
 import { handleOntology } from "./ontology";
 import { handleOpenApi } from "./openapi";
 import { handleSecurityTxt } from "./security";
+import { guideRecord, renderForAiTxt, renderLlms } from "./guide";
+import { textResponse } from "./http";
 import { handleSignals } from "./signals";
 
 function methodNotAllowed(): Response {
@@ -36,6 +38,25 @@ export async function handleRequest(
     }
     if (path === "/pricing") {
       return handlePricingRedirect();
+    }
+    if (path === "/llms.txt" || path === "/for-ai.txt") {
+      const body = path === "/llms.txt" ? renderLlms(url.origin) : renderForAiTxt(url.origin);
+      return textResponse(body, 200, {
+        license: "open-data",
+        source: "eu-data-api",
+        plan: "public",
+        cacheControl: "public, max-age=3600",
+        contentType: "text/plain; charset=utf-8",
+      });
+    }
+    if (path === "/for-ai.json") {
+      return textResponse(JSON.stringify(guideRecord(url.origin), null, 2) + "\n", 200, {
+        license: "open-data",
+        source: "eu-data-api",
+        plan: "public",
+        cacheControl: "public, max-age=3600",
+        contentType: "application/json; charset=utf-8",
+      });
     }
     if (path === "/docs") {
       return handleDocs();
