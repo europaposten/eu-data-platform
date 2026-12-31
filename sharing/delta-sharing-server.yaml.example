@@ -19,6 +19,15 @@ shares:
           - name: news_signals
             location: s3://eu-data-lake/gold/news_signals
             id: news-signals
+          - name: dim_country
+            location: s3://eu-data-lake/gold/dim_country
+            id: dim-country
+          - name: dim_organization
+            location: s3://eu-data-lake/gold/dim_organization
+            id: dim-organization
+          - name: bridge_org_signals
+            location: s3://eu-data-lake/gold/bridge_org_signals
+            id: bridge-org-signals
 host: 0.0.0.0
 port: 8080
 endpoint: /delta-sharing

@@ -1,6 +1,6 @@
 # Accessibility Statement
 
-We aim for the public web interfaces of `eu-data-platform` — the Catalog Explorer (`https://api.europaposten.dk/`) and the Open API documentation (`https://api.europaposten.dk/docs`) — to conform to **WCAG 2.1 Level AA**.
+We aim for the public web interfaces of `eu-data-platform` — the Catalog Explorer and the Open API documentation on `https://api.europaposten.dk/` and `https://api.theeuropost.eu/` — to conform to **WCAG 2.1 Level AA**.
 
 ## Implemented accessibility measures
 

@@ -4,7 +4,7 @@ License-attributed European statistics for newsrooms, researchers, civic technol
 
 ## English
 
-**Project.** Daily Bronze/Silver/Gold pipeline over Eurostat, ECB, Danmarks Statistik, European Parliament Open Data, EEA, OECD, TED, the EU Transparency Register and EU sanctions, with ENTSO-E ready. Users query `eu_macro_panel`, `eu_parliament_votes`, `eu_energy_flows`, `ted_dk_eu_tenders`, `ted_procurement_summary`, `eu_lobby_register_summary`, `eu_sanctions_summary` and `news_signals`.
+**Project.** Daily Bronze/Silver/Gold pipeline over Eurostat, ECB, Danmarks Statistik, European Parliament Open Data, EEA, OECD, ENTSO-E, TED, the EU Transparency Register and EU sanctions. Users query `eu_macro_panel`, `eu_parliament_votes`, `eu_energy_flows`, `ted_dk_eu_tenders`, `ted_procurement_summary`, `eu_lobby_register_summary`, `eu_sanctions_summary`, `news_signals`, `dim_country`, `dim_organization` and `bridge_org_signals`.
 
 **Why the Gold layer is reusable.** License guards run before publication. Eurostat third-country and blocked trade rows stay out. OECD rows carry `flow_down_required`. ENTSO-E day-ahead prices (Art. 12.1.d) never enter Gold. Every API response returns `X-Data-License` and `X-Flow-Down-Required`.
 
@@ -14,7 +14,7 @@ License-attributed European statistics for newsrooms, researchers, civic technol
 - Civic technologists: filterable Gold marts with attribution already attached.
 - Analysts: ECB rates, EUR/DKK, GDP, HICP, unemployment, with a path into Databricks.
 
-**Access.** Catalog, marts and signals are open. No API key is required. See `/docs` on the public Worker.
+**Access.** Catalog, marts and signals are open. No API key is required. See `/docs` on `https://api.europaposten.dk` or `https://api.theeuropost.eu`.
 
 **Compliance line.** Published Gold follows upstream open-data licenses. Blocked ENTSO-E prices, OECD data without flow-down, and HowTheyVote ODbL extracts are not published.
 

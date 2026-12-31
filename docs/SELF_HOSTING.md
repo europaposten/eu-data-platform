@@ -60,7 +60,7 @@ To publish the read-only Gold tables and Catalog Explorer on Cloudflare Workers:
    - `EU_DATA_STORAGE=s3`
    - `EU_DATA_LAKE_URI=s3://<your-bucket>`
    - `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`
-2. Run `uv run eu-data run --mode live` to write Delta tables, `catalog/manifest.json`, `catalog/ontology.json`, `catalog/datapackage.json`, and Gold exports.
+2. Run `uv run eu-data run --mode live` to write Delta tables, local catalog files next to the warehouse, lake objects `catalog/manifest.json`, `catalog/ontology.json` and `catalog/datapackage.json`, and Gold exports.
 3. Deploy the Worker:
 
 ```bash

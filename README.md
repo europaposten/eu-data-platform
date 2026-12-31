@@ -2,8 +2,9 @@
 
 Open-source European public-data lakehouse and open-data commons. The platform ingests official statistics and registers into Delta Lake Bronze/Silver/Gold tables, transforms them with dbt, orchestrates daily runs with Dagster, and publishes an open REST API plus a Catalog Explorer.
 
-Live public API: [https://api.europaposten.dk](https://api.europaposten.dk)  
-Docs: [https://api.europaposten.dk/docs](https://api.europaposten.dk/docs)
+Live public API: [https://api.europaposten.dk](https://api.europaposten.dk) and [https://api.theeuropost.eu](https://api.theeuropost.eu)  
+Docs: [https://api.europaposten.dk/docs](https://api.europaposten.dk/docs)  
+Short guide: [https://api.europaposten.dk/llms.txt](https://api.europaposten.dk/llms.txt)
 
 Gold marts, ontology dimensions and catalog tables are open-access. No API key is required.
 
@@ -25,6 +26,7 @@ Official APIs / fixtures
         ├── catalog/ontology.json
         ├── catalog/datapackage.json
         └── Cloudflare Worker  https://api.europaposten.dk
+                               https://api.theeuropost.eu
 ```
 
 - **Bronze** lands unmodified publisher payloads.
@@ -45,7 +47,7 @@ uv run pytest -m "not live"
 uv run dbt test --project-dir dbt_project --profiles-dir dbt_project
 ```
 
-`eu-data run` loads fixtures, writes Bronze and Silver as Delta, runs `dbt build` and `dbt source freshness`, and publishes Gold only when tests pass. Static exports land in `data/export/`. The pipeline also writes `catalog/manifest.json`, `catalog/ontology.json` and `catalog/datapackage.json`.
+`eu-data run` loads fixtures, writes Bronze and Silver as Delta, runs `dbt build` and `dbt source freshness`, and publishes Gold when the dbt build succeeds. `dbt source freshness` records per-source health and does not block publication of healthy sources. The run fails after publication if every source failed, or if a source has been stale for more than 7 days. Static exports land in `data/export/`. Local catalog files land next to the warehouse. The lake copies are `catalog/manifest.json`, `catalog/ontology.json` and `catalog/datapackage.json`.
 
 Local API:
 
@@ -149,7 +151,7 @@ GitHub Actions runs offline tests on pull requests. The daily `schedule` / `work
 ## Repository
 
 ```text
-contracts/           license registry and schema contracts
+contracts/           license registry
 src/eu_data_platform ingestion, Silver, storage, export, API
 dagster_app/         Dagster assets and daily schedule
 dbt_project/         Gold models, ontology dimensions and circuit-breaker tests
@@ -162,11 +164,16 @@ worker/              Cloudflare Worker for Catalog Explorer and the live R2 API
 
 ## API
 
-Public Worker (`https://api.europaposten.dk`):
+Public Worker (`https://api.europaposten.dk` and `https://api.theeuropost.eu`):
 
 - `GET /` Catalog Explorer
 - `GET /docs` Open API & Data Docs
 - `GET /pricing` → `301` to `/docs`
+- `GET /llms.txt` short site guide
+- `GET /llms-full.txt` full site guide
+- `GET /for-ai` HTML guide
+- `GET /for-ai.json` structured guide record
+- `GET /for-ai.txt` plain-text guide record
 - `GET /v1/health`
 - `GET /v1/catalog`
 - `GET /v1/ontology`
@@ -175,6 +182,8 @@ Public Worker (`https://api.europaposten.dk`):
 - `GET /v1/signals/latest`
 - `GET /openapi.json` OpenAPI 3.1 specification
 - `GET /.well-known/security.txt` RFC 9116 vulnerability disclosure
+
+Published Gold tables: `eu_macro_panel`, `eu_parliament_votes`, `eu_energy_flows`, `ted_dk_eu_tenders`, `ted_procurement_summary`, `eu_lobby_register_summary`, `eu_sanctions_summary`, `news_signals`, `dim_country`, `dim_organization`, `bridge_org_signals`.
 
 Local FastAPI also serves `/health`, `/v1/datasets`, `/v1/charts/{chart_id}` and `/v1/signals`. Data responses carry `X-Data-License` and `X-Flow-Down-Required`.
 

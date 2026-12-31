@@ -31,6 +31,9 @@ HowTheyVote.eu is not a source. ODbL share-alike is incompatible with the publis
 | `eu_lobby_register_summary` | transparency_register | Daily | `geo`, `date_from`, `date_to`, `limit`, `offset`, `format` | Includes top EU spenders and Danish registered organisations. Spend ranks ignore declared amounts above €50 million as likely reporting outliers |
 | `eu_sanctions_summary` | eu_sanctions | Daily | `date_from`, `date_to`, `limit`, `offset`, `format` | Counts by programme and entity type, plus 90-day additions |
 | `news_signals` | eurostat, ted, transparency_register, eu_sanctions | Daily | `geo`, `date_from`, `date_to`, `limit`, `offset`, `format` | Danish headlines plus English summaries on `/v1/signals/latest` |
+| `dim_country` | country seed | Daily | `geo`, `limit`, `offset`, `format` | ISO-2, ISO-3, Eurostat geo, NUTS-0 and ENTSO-E EIC area codes |
+| `dim_organization` | transparency_register, ted, eu_sanctions | Daily | `geo`, `limit`, `offset`, `format` | Deterministic organisation matching across the Transparency Register, TED buyers and EU sanctions |
+| `bridge_org_signals` | transparency_register, ted, eu_sanctions | Daily | `limit`, `offset`, `format` | Links resolved organisations to lobby spend, TED tenders and sanctions listings |
 
 ## Registered datasets
 
@@ -88,10 +91,14 @@ Blocked from Gold: `day_ahead_prices` (Art. 12.1.d / A44), `ua_balancing_capacit
 ## Access
 
 - Catalog: `GET /v1/catalog`
+- Ontology: `GET /v1/ontology`
+- Data Package: `GET /v1/datapackage.json`
 - Query: `GET /v1/marts/{mart_name}?geo=DK&date_from=2024-01&date_to=2026-12&limit=100&format=json`
 - Open mart extract: `GET /v1/marts/{mart_name}?country=DK&limit=100&format=json` (max 1000 rows, no API key)
 - Catalog Explorer preview: `GET /v1/marts/{mart_name}?preview=true` (max 20 rows)
 - Signals: `GET /v1/signals/latest`
-- Enterprise tables: Delta Sharing share `eu_data_gold`, schema `gold`, locations `s3://eu-data-lake/gold/...`
+- Guides: `GET /llms.txt`, `GET /llms-full.txt`, `GET /for-ai`, `GET /for-ai.json`, `GET /for-ai.txt`
+- Delta Sharing share `eu_data_gold`, schema `gold`, locations `s3://eu-data-lake/gold/...`
 - Worker serving copies on R2: `exports/<mart>.json|csv|parquet` and `gold/<mart>.json|parquet`
+- Public hosts: `https://api.europaposten.dk` and `https://api.theeuropost.eu`
 - Deployment: `docs/commercial/CLOUDFLARE_WORKER.md`
