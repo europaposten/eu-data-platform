@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Security fixes are applied to the latest commit on `main` and deployed to `https://api.europaposten.dk`.
+Security fixes are applied to the latest commit on `main` and deployed to `https://api.europaposten.dk` and `https://api.theeuropost.eu`.
 
 | Version | Supported |
 | --- | --- |

@@ -35,6 +35,6 @@ ORDER BY period DESC
 LIMIT 50;
 ```
 
-Shared tables: `eu_macro_panel`, `eu_parliament_votes`, `eu_energy_flows`, `ted_dk_eu_tenders`, `ted_procurement_summary`, `eu_lobby_register_summary`, `eu_sanctions_summary`, `news_signals`. Locations on the sharing server: `s3://eu-data-lake/gold/<mart>`.
+Shared tables: `eu_macro_panel`, `eu_parliament_votes`, `eu_energy_flows`, `ted_dk_eu_tenders`, `ted_procurement_summary`, `eu_lobby_register_summary`, `eu_sanctions_summary`, `news_signals`, `dim_country`, `dim_organization`, `bridge_org_signals`. Locations on the sharing server: `s3://eu-data-lake/gold/<mart>`.
 
 Keep OECD citation and flow-down terms when you redistribute `eu_macro_panel` rows with `_flow_down_required = true`. ENTSO-E day-ahead prices are not in the share.

@@ -8,12 +8,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Short and full site guides at `/llms.txt`, `/llms-full.txt`, `/for-ai`, `/for-ai.json` and `/for-ai.txt` on `api.europaposten.dk` and `api.theeuropost.eu`.
 - Public OpenAPI 3.1 specification served at `GET /openapi.json` on `api.europaposten.dk`.
 - RFC 9116 `/.well-known/security.txt` endpoint and repository `SECURITY.md`.
 - Hardened HTTP security headers (`X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy`) on all Worker responses.
 - Full REUSE 3.3 compliance (`REUSE.toml`, `LICENSES/Apache-2.0.txt`, and automated `reuse` CI workflow).
 - Standard open-source governance and operational documentation: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `ROADMAP.md`, `docs/SELF_HOSTING.md`, `docs/PRIVACY.md`, and `docs/ACCESSIBILITY.md`.
 - Complete packaging metadata (`license`, `authors`, `project.urls`) in `pyproject.toml`.
+
+### Changed
+
+- Daily runs keep the last stored Bronze/Silver data when one upstream source is down, publish Gold, and write a per-source health report. Publication is no longer blocked by `dbt source freshness` alone.
 
 ## [0.3.0] - 2026-12-27
 
