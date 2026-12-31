@@ -74,6 +74,12 @@ def _macro_row(
     previous_obs_value: float | None = None,
     derived: float | None = None,
     derived_method: str | None = None,
+    central_bank: str | None = None,
+    rate_type: str | None = None,
+    value_pct: float | None = None,
+    source_url: str | None = None,
+    valid_from: str | None = None,
+    attribution: str | None = None,
 ) -> dict[str, Any]:
     start, end, inferred = period_bounds(period, frequency)
     access = _access_date(ingested_at)
@@ -86,7 +92,9 @@ def _macro_row(
         classification=classification,
         cn_digits=cn_digits,
     )
-    attribution = attribution_for(source_id, dataset_code, access, derived=derived is not None)
+    attribution = attribution or attribution_for(
+        source_id, dataset_code, access, derived=derived is not None
+    )
     record = {
         "series_id": f"{source_id}:{dataset_code}:{indicator}:{geo_code}",
         "source_id": source_id,
@@ -108,6 +116,13 @@ def _macro_row(
         "previous_obs_value": previous_obs_value,
         "classification": classification,
         "cn_digits": cn_digits,
+        "country_code": geo_iso2(geo_code),
+        "central_bank": central_bank,
+        "rate_type": rate_type,
+        "value_pct": value_pct,
+        "source_url": source_url,
+        "valid_from": valid_from or start.isoformat(),
+        "retrieved_at": ingested_at,
         "_source_id": source_id,
         "_dataset_code": dataset_code,
         "_ingested_at": datetime.fromisoformat(ingested_at),
@@ -138,6 +153,13 @@ def _eurostat_rows(record: dict[str, Any]) -> list[dict[str, Any]]:
             cn_digits = int(item["cn_digits"])
         if str(item.get("n_cn", "")).upper() in {"CN8", "8"}:
             cn_digits = 8
+        obs_value = float(item["obs_value"])
+        unit_code = str(item.get("unit") or dataset.get("unit_code") or "")
+        if record["dataset_code"] == "nrg_pc_204":
+            # Eurostat publishes EUR per kWh; the API series is eurocent/kWh,
+            # matching the editorial dataset (DK 23.75 in 2026-S1).
+            obs_value = round(obs_value * 100, 4)
+            unit_code = "EUROCENT_PER_KWH"
         rows.append(
             _macro_row(
                 source_id="eurostat",
@@ -146,14 +168,44 @@ def _eurostat_rows(record: dict[str, Any]) -> list[dict[str, Any]]:
                 geo_code=geo,
                 period=period,
                 frequency=dataset.get("frequency") or "A",
-                unit_code=str(item.get("unit") or dataset.get("unit_code") or ""),
-                obs_value=item["obs_value"],
+                unit_code=unit_code,
+                obs_value=obs_value,
                 ingested_at=record["ingested_at"],
                 currency=item.get("currency"),
                 seasonal_adj=item.get("s_adj"),
                 classification=classification,
                 cn_digits=cn_digits,
                 previous_obs_value=revisions.get(f"{geo}|{period}"),
+            )
+        )
+    return rows
+
+
+def _central_bank_rows(record: dict[str, Any]) -> list[dict[str, Any]]:
+    payload = json.loads(record["payload_json"])
+    dataset = dataset_config("central_banks", record["dataset_code"])
+    rows = []
+    for item in payload.get("observations", []):
+        rows.append(
+            _macro_row(
+                source_id="central_banks",
+                dataset_code=record["dataset_code"],
+                indicator=dataset["indicator"],
+                geo_code=item["country_code"],
+                period=item["period"],
+                frequency="D",
+                unit_code="PC",
+                obs_value=item["value_pct"],
+                ingested_at=record["ingested_at"],
+                central_bank=item["central_bank"],
+                rate_type=item["rate_type"],
+                value_pct=float(item["value_pct"]),
+                source_url=item["source_url"],
+                valid_from=item["valid_from"],
+                attribution=(
+                    f"{item['central_bank']}: {item['rate_type']}, "
+                    f"accessed {record['ingested_at'][:10]}. Source: {item['source_url']}"
+                ),
             )
         )
     return rows
@@ -698,7 +750,7 @@ def _sanctions_rows(record: dict[str, Any]) -> list[dict[str, Any]]:
     return rows
 
 
-MACRO_SOURCE_IDS = ("eurostat", "ecb", "dst", "eea", "oecd")
+MACRO_SOURCE_IDS = ("central_banks", "eurostat", "ecb", "dst", "eea", "oecd")
 
 
 def _retain_previous_macro_sources(
@@ -760,7 +812,9 @@ def build_silver(
     lobby: list[dict[str, Any]] = []
     sanctions: list[dict[str, Any]] = []
     for record in records:
-        if record["source_id"] == "eurostat":
+        if record["source_id"] == "central_banks":
+            macro.extend(_central_bank_rows(record))
+        elif record["source_id"] == "eurostat":
             macro.extend(_eurostat_rows(record))
         elif record["source_id"] == "ecb":
             macro.extend(_ecb_rows(record))
@@ -779,6 +833,13 @@ def build_silver(
         elif record["source_id"] == "eu_sanctions":
             sanctions.extend(_sanctions_rows(record))
 
+    source_urls = {
+        (record["source_id"], record["dataset_code"]): record.get("source_url")
+        for record in records
+    }
+    for row in macro:
+        if not row.get("source_url"):
+            row["source_url"] = source_urls.get((row["source_id"], row["dataset_code"]))
     retained = _retain_previous_macro_sources(storage, records, macro)
     macro_frame = pd.DataFrame(macro)
     if retained is not None:

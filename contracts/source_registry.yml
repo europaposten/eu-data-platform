@@ -60,10 +60,12 @@ sources:
       - dataset_code: nrg_pc_204
         indicator: household_electricity_price
         frequency: S
-        unit_code: KWH
+        # Published as eurocent per kWh (Eurostat EUR/kWh x 100 in Silver).
+        unit_code: EUROCENT_PER_KWH
         doi: 10.2908/nrg_pc_204
         trade_dataset: false
         query:
+          siec: E7000
           nrg_cons: KWH2500-4999
           tax: I_TAX
           currency: EUR
@@ -424,6 +426,22 @@ sources:
         indicator: sanctions_listing
         url: https://www.sanctionsmap.eu/api/v1/regime
 
+  central_banks:
+    source_id: central_banks
+    license_id: CENTRAL-BANK-OPEN
+    commercial_reuse: true
+    attribution_template: "{source}: {dataset_name}, accessed {access_date}. Source: {url}"
+    homepage: https://api.europaposten.dk
+    datasets:
+      - dataset_code: national_policy_rates
+        dataset_name: central-bank policy/deposit rates (ECB + DK, SE, CZ, PL, HU, RO)
+        source_name: ECB and national central banks
+        url: https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html
+        indicator: central_bank_policy_rate
+        frequency: D
+        unit_code: PC
+
 deferred_sources:
   howtheyvote:
     reason: ODbL share-alike. Not used in the commercial product.
+

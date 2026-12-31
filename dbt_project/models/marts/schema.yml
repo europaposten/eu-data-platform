@@ -25,7 +25,7 @@ models:
         tests:
           - not_null
           - accepted_values:
-              values: ["EU-2011-833-EUROSTAT", "ESCB-REUSE", "DST-FREE-REUSE", "EP-ODP-REUSE", "CC-BY-4.0-EEA", "OECD-TERMS-DATA"]
+              values: ["CENTRAL-BANK-OPEN", "EU-2011-833-EUROSTAT", "ESCB-REUSE", "DST-FREE-REUSE", "EP-ODP-REUSE", "CC-BY-4.0-EEA", "OECD-TERMS-DATA"]
       - name: _is_commercial_eligible
         tests:
           - not_null

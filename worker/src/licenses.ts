@@ -28,8 +28,9 @@ export const MART_META: Record<GoldMart, MartMeta> = {
   eu_macro_panel: {
     description:
       "Open macro panel for Denmark, EU-27, EFTA, candidate countries and EU aggregates across Eurostat, ECB, DST, EEA and OECD.",
-    sources: ["eurostat", "ecb", "dst", "eea", "oecd"],
+    sources: ["central_banks", "eurostat", "ecb", "dst", "eea", "oecd"],
     licenses: [
+      "CENTRAL-BANK-OPEN",
       "EU-2011-833-EUROSTAT",
       "ESCB-REUSE",
       "DST-FREE-REUSE",
@@ -37,9 +38,9 @@ export const MART_META: Record<GoldMart, MartMeta> = {
       "OECD-TERMS-DATA",
     ],
     flowDownRequired: true,
-    geoColumns: ["geo_code", "geo_iso2"],
+    geoColumns: ["geo_code", "geo_iso2", "country_code"],
     dateColumns: ["period_start", "period"],
-    filters: ["geo", "date_from", "date_to", "limit", "offset", "format"],
+    filters: ["geo", "dataset_code", "indicator", "source_id", "date_from", "date_to", "limit", "offset", "format"],
   },
   eu_parliament_votes: {
     description:

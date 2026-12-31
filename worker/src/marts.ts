@@ -12,6 +12,9 @@ interface MartQuery {
   format: "json" | "csv";
   preview: boolean;
   geo: string | null;
+  datasetCode: string | null;
+  indicator: string | null;
+  sourceId: string | null;
   dateFrom: string | null;
   dateTo: string | null;
   limit: number;
@@ -49,6 +52,9 @@ function parseQuery(url: URL): MartQuery | { error: string } {
     format: formatRaw,
     preview,
     geo: url.searchParams.get("geo") || url.searchParams.get("country"),
+    datasetCode: url.searchParams.get("dataset_code"),
+    indicator: url.searchParams.get("indicator"),
+    sourceId: url.searchParams.get("source_id"),
     dateFrom: url.searchParams.get("date_from"),
     dateTo: url.searchParams.get("date_to"),
     limit,
@@ -72,6 +78,18 @@ function filterRows(
       if (!["EU", "EU27", "EP"].includes(geo)) {
         filtered = [];
       }
+    }
+  }
+  for (const [column, value] of [
+    ["dataset_code", query.datasetCode],
+    ["indicator", query.indicator],
+    ["source_id", query.sourceId],
+  ] as const) {
+    if (value) {
+      const wanted = value.trim().toUpperCase();
+      filtered = filtered.filter(
+        (row) => String(row[column] ?? "").toUpperCase() === wanted,
+      );
     }
   }
   const dateColumn = meta?.dateColumns.find((column) =>
