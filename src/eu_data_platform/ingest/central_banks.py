@@ -2,9 +2,11 @@
 
 The verified rate-change segments live in ``contracts/central_bank_rates.json``
 (each with its primary source URL). Ingest expands them into a daily series
-from 2026-01-01 through today, so articles can draw the full 2026 path from
+from ``series_start`` through today, so articles can draw the full path from
 the API instead of hand-typed numbers. When a central bank changes its rate,
-add a segment to the JSON file.
+add a segment to the JSON file. The series window is data, not code:
+``series_start`` in the JSON file is the first day, and ``verified_at`` is the
+last day the backfill must always cover, even if a run happens earlier.
 """
 
 from __future__ import annotations
@@ -14,13 +16,11 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-SERIES_START = date(2026, 1, 1)
-# The 2026 backfill must always be complete, even if a run happens earlier.
-MIN_SERIES_END = date(2026, 12, 30)
-
 
 def load_segments(path: Path) -> dict[str, Any]:
     payload = json.loads(path.read_text(encoding="utf-8"))
+    series_start = date.fromisoformat(payload["series_start"])
+    date.fromisoformat(payload["verified_at"])
     for series in payload["series"]:
         segments = series["segments"]
         starts = [segment["valid_from"] for segment in segments]
@@ -29,19 +29,25 @@ def load_segments(path: Path) -> dict[str, Any]:
         for segment in segments:
             date.fromisoformat(segment["valid_from"])
             float(segment["value_pct"])
+        if date.fromisoformat(segments[0]["valid_from"]) > series_start:
+            raise ValueError(
+                f"First segment for {series['country_code']} starts after series_start"
+            )
     return payload
 
 
 def expand_daily(payload: dict[str, Any], *, end: date | None = None) -> list[dict[str, Any]]:
     """Expand rate-change segments into one observation per day and series."""
-    series_end = max(end or datetime.now(UTC).date(), MIN_SERIES_END)
+    series_start = date.fromisoformat(payload["series_start"])
+    # The verified backfill must always be complete, even on an earlier run.
+    series_end = max(end or datetime.now(UTC).date(), date.fromisoformat(payload["verified_at"]))
     rows: list[dict[str, Any]] = []
     for series in payload["series"]:
         segments = [
             (date.fromisoformat(segment["valid_from"]), float(segment["value_pct"]))
             for segment in series["segments"]
         ]
-        current = SERIES_START
+        current = series_start
         index = 0
         while current <= series_end:
             while index + 1 < len(segments) and segments[index + 1][0] <= current:

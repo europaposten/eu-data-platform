@@ -30,7 +30,6 @@ export const MART_META: Record<GoldMart, MartMeta> = {
       "Open macro panel for Denmark, EU-27, EFTA, candidate countries and EU aggregates across Eurostat, ECB, DST, EEA and OECD.",
     sources: ["central_banks", "eurostat", "ecb", "dst", "eea", "oecd"],
     licenses: [
-      "CENTRAL-BANK-OPEN",
       "EU-2011-833-EUROSTAT",
       "ESCB-REUSE",
       "DST-FREE-REUSE",

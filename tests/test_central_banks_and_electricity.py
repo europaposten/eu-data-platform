@@ -84,3 +84,20 @@ def test_electricity_price_is_eurocent_per_kwh_with_siec_filter() -> None:
 def test_central_banks_registered_as_source() -> None:
     registry = load_registry(str(ROOT / "contracts" / "source_registry.yml"))
     assert "central_banks" in registry["sources"]
+
+
+def test_series_window_comes_from_data_file_not_code() -> None:
+    payload = load_segments(ROOT / "contracts" / "central_bank_rates.json")
+    payload["series_start"] = "2026-12-29"
+    payload["verified_at"] = "2026-12-30"
+    # An end before verified_at still covers the verified backfill.
+    rows = expand_daily(payload, end=date(2026, 12, 29))
+    periods = sorted({row["period"] for row in rows})
+    assert periods == ["2026-12-29", "2026-12-30"]
+
+
+def test_central_bank_license_basis_documented_per_bank() -> None:
+    registry = load_registry(str(ROOT / "contracts" / "source_registry.yml"))
+    source = registry["sources"]["central_banks"]
+    assert source["license_id"] == "ESCB-REUSE"
+    assert set(source["license_notes"]) == {"EA", "DK", "SE", "CZ", "PL", "HU", "RO"}

@@ -428,10 +428,23 @@ sources:
 
   central_banks:
     source_id: central_banks
-    license_id: CENTRAL-BANK-OPEN
+    # Common basis: the ESCB reuse policy. All publicly available ESCB
+    # statistics may be reused free of charge, commercial or not, provided
+    # the source is quoted and the statistics are not modified. The ECB and
+    # the six national central banks below are all ESCB members. Per-bank
+    # terms checked 2026-12-31; every row carries central_bank + source_url.
+    license_id: ESCB-REUSE
     commercial_reuse: true
     attribution_template: "{source}: {dataset_name}, accessed {access_date}. Source: {url}"
     homepage: https://api.europaposten.dk
+    license_notes:
+      EA: "ECB: ESCB reuse policy (free reuse incl. commercial, quote source, do not modify). https://www.ecb.europa.eu/stats/ecb_statistics/html/index.en.html"
+      DK: "Danmarks Nationalbank: copying website material free of charge provided Danmarks Nationalbank is stated expressly as source; do not amend or distort. https://www.nationalbanken.dk/en/legal-information/copyright-and-use-of-logo"
+      SE: "Sveriges Riksbank: open data freely available, may be further used without special consent; state Sveriges Riksbank and date as source. https://www.riksbank.se/en-gb/about-the-riksbank/about-the-website/open-data--information-available-for-re-use"
+      CZ: "Ceska narodni banka: may store, distribute and reproduce its internet information (except authored texts/images); CNB must always be stated as source (Source: the CNB), content unaltered. https://www.cnb.cz/en/privacy-statement-and-disclaimer/disclaimer-copyright"
+      PL: "Narodowy Bank Polski: re-use of public sector information; acknowledge source nbp.pl, state production/retrieval time, indicate modifications. Also publishes the ESCB reuse policy. https://nbp.pl/en/statistic-and-financial-reporting/policy-regarding-the-reuse-of-escb-statistics/"
+      HU: "Magyar Nemzeti Bank: website information may be freely distributed without changing the content, subject to specifying the source; statistics site applies the ESCB reuse policy. https://www.mnb.hu/en/the-central-bank/practical-issues/disclaimer"
+      RO: "Banca Nationala a Romaniei: no bank-specific reuse licence page found on bnr.ro (checked 2026-12-31). Relied on: ESCB reuse policy (BNR is an ESCB member) and the rate being a published fact; row carries central_bank + source_url for attribution."
     datasets:
       - dataset_code: national_policy_rates
         dataset_name: central-bank policy/deposit rates (ECB + DK, SE, CZ, PL, HU, RO)
