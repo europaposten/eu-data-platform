@@ -22,9 +22,19 @@ MART_META: dict[str, dict[str, Any]] = {
             "Open macro panel for Denmark, EU-27, EFTA, candidate countries "
             "and EU aggregates across Eurostat, ECB, DST, EEA and OECD."
         ),
-        "sources": ["eurostat", "ecb", "dst", "eea", "oecd"],
-        "filters": ["geo", "date_from", "date_to", "limit", "offset", "format"],
-        "geo_columns": ["geo_code", "geo_iso2"],
+        "sources": ["central_banks", "eurostat", "ecb", "dst", "eea", "oecd"],
+        "filters": [
+            "geo",
+            "dataset_code",
+            "indicator",
+            "source_id",
+            "date_from",
+            "date_to",
+            "limit",
+            "offset",
+            "format",
+        ],
+        "geo_columns": ["geo_code", "geo_iso2", "country_code"],
         "date_columns": ["period_start", "period"],
     },
     "eu_parliament_votes": {
@@ -239,6 +249,9 @@ def filter_mart(
     name: str,
     *,
     geo: str | None = None,
+    dataset_code: str | None = None,
+    indicator: str | None = None,
+    source_id: str | None = None,
     date_from: str | None = None,
     date_to: str | None = None,
     limit: int = 1000,
@@ -259,6 +272,13 @@ def filter_mart(
             filtered = filtered[combined]
         elif name == "eu_parliament_votes" and geo_value.upper() not in {"EU", "EU27", "EP"}:
             filtered = filtered.iloc[0:0]
+    for column, value in (
+        ("dataset_code", dataset_code),
+        ("indicator", indicator),
+        ("source_id", source_id),
+    ):
+        if value and column in filtered.columns:
+            filtered = filtered[filtered[column].astype(str).str.upper() == value.strip().upper()]
     date_column = next(
         (column for column in meta["date_columns"] if column in filtered.columns),
         None,

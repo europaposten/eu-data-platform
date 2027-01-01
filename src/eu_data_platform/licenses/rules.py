@@ -129,6 +129,7 @@ def commercial_eligible(
         "eu_sanctions",
         "ep_tobacco_measures",
         "ep_indonesia_agreements",
+        "central_banks",
     }:
         return True
 

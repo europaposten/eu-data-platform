@@ -28,7 +28,7 @@ FRICTIONLESS_TYPES = {
 }
 
 GOLD_SOURCE_IDS: dict[str, list[str]] = {
-    "eu_macro_panel": ["eurostat", "ecb", "dst", "eea", "oecd"],
+    "eu_macro_panel": ["central_banks", "eurostat", "ecb", "dst", "eea", "oecd"],
     "eu_parliament_votes": ["ep_opendata"],
     "eu_energy_flows": ["entsoe"],
     "ted_dk_eu_tenders": ["ted"],

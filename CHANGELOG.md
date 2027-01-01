@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - New Gold marts `eu_tobacco_measures`, `eu_indonesia_agreements` and `eu_indonesia_tariff_lines` on both API domains, built from editorial seeds under the license `EP-COMPILED-EDITORIAL`. `eu_tobacco_measures` holds EU-27 and UK tobacco and nicotine measures (europaposten#553). `eu_indonesia_agreements` and `eu_indonesia_tariff_lines` hold the EU-Indonesia CEPA and IPA dates, European Parliament consent votes and tariff figures (europaposten#556).
 - New sources `ep_tobacco_measures` and `ep_indonesia_agreements` in `contracts/source_registry.yml`, both with `license_id: EP-COMPILED-EDITORIAL` and `commercial_reuse: true`.
+- Central-bank policy/deposit rates for the ECB and the six non-euro EU countries (DK, SE, CZ, PL, HU, RO) as dataset `national_policy_rates` in `eu_macro_panel`, daily from 2026-01-01, with `country_code`, `central_bank`, `rate_type`, `value_pct`, `valid_from` and per-row `source_url`. The full series is 2,548 rows for 2026, so page with `country=DK` or `offset` (max 1,000 rows per call).
+- Mart filters `dataset_code`, `indicator` and `source_id` on `/v1/marts/{mart}` in both the Worker and the Python API. `country_code` joined `geo_columns` for `eu_macro_panel`, so `?country=DK` (alias for `geo`) now also matches rows whose geography comes from `geo_iso2`.
 - Short and full site guides at `/llms.txt`, `/llms-full.txt`, `/for-ai`, `/for-ai.json` and `/for-ai.txt` on `api.europaposten.dk` and `api.theeuropost.eu`.
 - Public OpenAPI 3.1 specification served at `GET /openapi.json` on `api.europaposten.dk`.
 - RFC 9116 `/.well-known/security.txt` endpoint and repository `SECURITY.md`.
@@ -20,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- **Breaking:** Eurostat `nrg_pc_204` (household electricity prices) now publishes eurocent per kWh instead of EUR per kWh: `obs_value` is multiplied by 100 and `unit_code` changed from `KWH` to `EUROCENT_PER_KWH` (Denmark 2026-S1: 0.2375 EUR/kWh is now 23.75). The `series_id` is unchanged, so existing consumers get new numbers without a new series name. The query also gained the `siec=E7000` filter.
 - Daily runs keep the last stored Bronze/Silver data when one upstream source is down, publish Gold, and write a per-source health report. Publication is no longer blocked by `dbt source freshness` alone.
 
 ## [0.3.0] - 2026-12-27

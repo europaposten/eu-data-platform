@@ -78,6 +78,13 @@ const GOLD_COLUMNS: Record<GoldMart, Array<[string, string]>> = {
     ["obs_value_derived", "DOUBLE"],
     ["derived_method", "VARCHAR"],
     ["previous_obs_value", "DOUBLE"],
+    ["country_code", "VARCHAR"],
+    ["central_bank", "VARCHAR"],
+    ["rate_type", "VARCHAR"],
+    ["value_pct", "DOUBLE"],
+    ["source_url", "VARCHAR"],
+    ["valid_from", "VARCHAR"],
+    ["retrieved_at", "VARCHAR"],
     ["_source_id", "VARCHAR"],
     ["_dataset_code", "VARCHAR"],
     ["_ingested_at", "TIMESTAMP"],
@@ -369,6 +376,7 @@ const GOLD_UPSTREAM: Record<GoldMart, string[]> = {
 };
 
 const BRONZE_DATASETS: Array<{ source: string; dataset: string }> = [
+  { source: "central_banks", dataset: "national_policy_rates" },
   { source: "eurostat", dataset: "prc_hicp_minr" },
   { source: "eurostat", dataset: "une_rt_m" },
   { source: "eurostat", dataset: "nama_10_gdp" },
@@ -411,7 +419,7 @@ const SILVER_TABLES: Array<{
 }> = [
   {
     name: "macro_observations",
-    sources: ["eurostat", "ecb", "dst", "eea", "oecd"],
+    sources: ["central_banks", "eurostat", "ecb", "dst", "eea", "oecd"],
     description: "Typed macro observations from Eurostat, ECB, DST, EEA and OECD, including license flags.",
     columns: GOLD_COLUMNS.eu_macro_panel,
     upstream: ["eu_data_platform.bronze.raw_payloads"],
