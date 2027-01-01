@@ -47,7 +47,7 @@ uv run pytest -m "not live"
 uv run dbt test --project-dir dbt_project --profiles-dir dbt_project
 ```
 
-`eu-data run` loads fixtures, writes Bronze and Silver as Delta, runs `dbt build` and `dbt source freshness`, and publishes Gold when the dbt build succeeds. `dbt source freshness` records per-source health and does not block publication of healthy sources. The run fails after publication if every source failed, or if a source has been stale for more than 7 days. Static exports land in `data/export/`. Local catalog files land next to the warehouse. The lake copies are `catalog/manifest.json`, `catalog/ontology.json` and `catalog/datapackage.json`.
+`eu-data run` loads fixtures, writes Bronze and Silver as Delta, runs `dbt build` and `dbt source freshness`, and publishes Gold when the dbt build succeeds. `dbt source freshness` records per-source health and does not block publication of healthy sources. The run fails after publication if every source failed, or if a source is persistently stale beyond its per-source fail threshold (`contracts/source_registry.yml` `update_cadence`: daily 7 days, monthly 90 days, quarterly 270 days, annual 365 days). A source that is only past its warning threshold (daily 2 days, monthly 7 days, quarterly 30 days, annual 90 days) is marked `stale` with severity `warning` in ingest status and API health, but the run stays green after Gold is published. Static exports land in `data/export/`. Local catalog files land next to the warehouse. The lake copies are `catalog/manifest.json`, `catalog/ontology.json` and `catalog/datapackage.json`.
 
 Local API:
 

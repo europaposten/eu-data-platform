@@ -22,6 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Per-source stale policy instead of one global 7-day `STALE_FAIL_AFTER`. Each source has an `update_cadence` (daily, monthly, quarterly, annual) in `contracts/source_registry.yml`. A source just past its warning threshold is marked `stale` with severity `warning` in `ingest_status.json`, `source_status.json` and API `source_health`, while the run stays green after Gold is published. Only a persistent failure past the fail threshold raises `CircuitBreakerError` after publication. DST is monthly: a 9-day outage warns, and only more than 90 days fails (europaposten#563).
+
 - **Breaking:** Eurostat `nrg_pc_204` (household electricity prices) now publishes eurocent per kWh instead of EUR per kWh: `obs_value` is multiplied by 100 and `unit_code` changed from `KWH` to `EUROCENT_PER_KWH` (Denmark 2026-S1: 0.2375 EUR/kWh is now 23.75). The `series_id` is unchanged, so existing consumers get new numbers without a new series name. The query also gained the `siec=E7000` filter.
 - Daily runs keep the last stored Bronze/Silver data when one upstream source is down, publish Gold, and write a per-source health report. Publication is no longer blocked by `dbt source freshness` alone.
 
