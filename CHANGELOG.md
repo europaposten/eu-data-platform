@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- New Gold marts `eu_tobacco_measures`, `eu_indonesia_agreements` and `eu_indonesia_tariff_lines` on both API domains, built from editorial seeds under the license `EP-COMPILED-EDITORIAL`. `eu_tobacco_measures` holds EU-27 and UK tobacco and nicotine measures (europaposten#553). `eu_indonesia_agreements` and `eu_indonesia_tariff_lines` hold the EU-Indonesia CEPA and IPA dates, European Parliament consent votes and tariff figures (europaposten#556).
+- New sources `ep_tobacco_measures` and `ep_indonesia_agreements` in `contracts/source_registry.yml`, both with `license_id: EP-COMPILED-EDITORIAL` and `commercial_reuse: true`.
 - Short and full site guides at `/llms.txt`, `/llms-full.txt`, `/for-ai`, `/for-ai.json` and `/for-ai.txt` on `api.europaposten.dk` and `api.theeuropost.eu`.
 - Public OpenAPI 3.1 specification served at `GET /openapi.json` on `api.europaposten.dk`.
 - RFC 9116 `/.well-known/security.txt` endpoint and repository `SECURITY.md`.
