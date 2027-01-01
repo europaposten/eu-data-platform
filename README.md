@@ -183,7 +183,7 @@ Public Worker (`https://api.europaposten.dk` and `https://api.theeuropost.eu`):
 - `GET /openapi.json` OpenAPI 3.1 specification
 - `GET /.well-known/security.txt` RFC 9116 vulnerability disclosure
 
-Published Gold tables: `eu_macro_panel`, `eu_parliament_votes`, `eu_energy_flows`, `ted_dk_eu_tenders`, `ted_procurement_summary`, `eu_lobby_register_summary`, `eu_sanctions_summary`, `news_signals`, `dim_country`, `dim_organization`, `bridge_org_signals`.
+Published Gold tables: `eu_macro_panel`, `eu_parliament_votes`, `eu_energy_flows`, `ted_dk_eu_tenders`, `ted_procurement_summary`, `eu_lobby_register_summary`, `eu_sanctions_summary`, `eu_tobacco_measures`, `eu_indonesia_agreements`, `eu_indonesia_tariff_lines`, `news_signals`, `dim_country`, `dim_organization`, `bridge_org_signals`.
 
 Local FastAPI also serves `/health`, `/v1/datasets`, `/v1/charts/{chart_id}` and `/v1/signals`. Data responses carry `X-Data-License` and `X-Flow-Down-Required`.
 
