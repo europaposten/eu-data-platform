@@ -6,6 +6,9 @@ export const GOLD_MARTS = [
   "ted_procurement_summary",
   "eu_lobby_register_summary",
   "eu_sanctions_summary",
+  "eu_tobacco_measures",
+  "eu_indonesia_agreements",
+  "eu_indonesia_tariff_lines",
   "news_signals",
   "dim_country",
   "dim_organization",
@@ -99,6 +102,44 @@ export const MART_META: Record<GoldMart, MartMeta> = {
     flowDownRequired: false,
     geoColumns: [],
     dateColumns: ["latest_listed_on"],
+    filters: ["date_from", "date_to", "limit", "offset", "format"],
+  },
+  eu_tobacco_measures: {
+    description:
+      "Tobacco and nicotine measures per country from Europaposten's own editorial compilation: minimum sales age, plain packaging, vape flavour bans, retail display bans and generational sales bans for the EU-27 and the United Kingdom.",
+    sources: ["ep_tobacco_measures"],
+    licenses: ["EP-COMPILED-EDITORIAL"],
+    flowDownRequired: false,
+    geoColumns: ["country_code"],
+    dateColumns: ["generational_cutoff", "in_force_from", "_access_date"],
+    filters: ["geo", "date_from", "date_to", "limit", "offset", "format"],
+  },
+  eu_indonesia_agreements: {
+    description:
+      "EU-Indonesia CEPA and IPA from Europaposten's own editorial compilation: signature, provisional application from 1 January 2027, European Parliament consent votes and 2025 bilateral trade and investment figures.",
+    sources: ["ep_indonesia_agreements"],
+    licenses: ["EP-COMPILED-EDITORIAL"],
+    flowDownRequired: false,
+    geoColumns: [],
+    dateColumns: [
+      "signed_on",
+      "provisional_application_from",
+      "entry_into_force",
+      "ep_consent_date",
+      "negotiations_concluded",
+      "indonesia_leaves_gsp_on",
+      "_access_date",
+    ],
+    filters: ["date_from", "date_to", "limit", "offset", "format"],
+  },
+  eu_indonesia_tariff_lines: {
+    description:
+      "EU-Indonesia CEPA tariff schedule: share of tariff lines made duty-free on day one and in the final state, per direction of trade, with the Commission's estimate of annual duty savings for EU exporters.",
+    sources: ["ep_indonesia_agreements"],
+    licenses: ["EP-COMPILED-EDITORIAL"],
+    flowDownRequired: false,
+    geoColumns: [],
+    dateColumns: ["_access_date"],
     filters: ["date_from", "date_to", "limit", "offset", "format"],
   },
   news_signals: {
@@ -201,6 +242,18 @@ export const SOURCE_LICENSES = [
   {
     source_id: "eu_sanctions",
     license_id: "EU-SANCTIONS-REUSE",
+    commercial_reuse: true,
+    flow_down_required: false,
+  },
+  {
+    source_id: "ep_tobacco_measures",
+    license_id: "EP-COMPILED-EDITORIAL",
+    commercial_reuse: true,
+    flow_down_required: false,
+  },
+  {
+    source_id: "ep_indonesia_agreements",
+    license_id: "EP-COMPILED-EDITORIAL",
     commercial_reuse: true,
     flow_down_required: false,
   },

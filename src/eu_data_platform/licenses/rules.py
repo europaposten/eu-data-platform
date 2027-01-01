@@ -127,6 +127,8 @@ def commercial_eligible(
         "ted",
         "transparency_register",
         "eu_sanctions",
+        "ep_tobacco_measures",
+        "ep_indonesia_agreements",
         "central_banks",
     }:
         return True

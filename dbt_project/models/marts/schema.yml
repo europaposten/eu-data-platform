@@ -218,6 +218,62 @@ models:
         tests:
           - accepted_values:
               values: [true]
+  - name: eu_tobacco_measures
+    description: Tobacco and nicotine measures per country (EU-27 plus the United Kingdom generational sales ban). Compilation of legal status, not reproduced publisher text.
+    columns:
+      - name: country_code
+        tests: [unique, not_null]
+      - name: region
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["eu27", "uk"]
+      - name: generational_ban
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["yes", "no", "partly"]
+      - name: _source_attribution
+        tests: [not_null]
+      - name: _license_id
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["EP-COMPILED-EDITORIAL"]
+      - name: _is_commercial_eligible
+        tests:
+          - not_null
+          - accepted_values:
+              values: [true]
+  - name: eu_indonesia_agreements
+    description: EU-Indonesia CEPA and IPA per agreement, with signature, provisional application, European Parliament consent and 2025 bilateral trade figures.
+    columns:
+      - name: agreement_code
+        tests: [unique, not_null]
+      - name: status
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["provisional_application"]
+      - name: _source_attribution
+        tests: [not_null]
+      - name: _license_id
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["EP-COMPILED-EDITORIAL"]
+  - name: eu_indonesia_tariff_lines
+    description: Share of tariff lines made duty-free under the EU-Indonesia CEPA, per direction of trade.
+    columns:
+      - name: direction_code
+        tests: [unique, not_null]
+      - name: duty_free_final_pct_lines
+        tests: [not_null]
+      - name: _license_id
+        tests:
+          - not_null
+          - accepted_values:
+              values: ["EP-COMPILED-EDITORIAL"]
   - name: bridge_org_signals
     description: Links resolved organisations to lobby, TED and sanctions records.
     columns:
