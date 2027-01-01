@@ -16,6 +16,7 @@ import pyarrow as pa
 
 from eu_data_platform.config import Settings, load_settings
 from eu_data_platform.http import HttpError, request_json, request_text
+from eu_data_platform.ingest.central_banks import fetch_central_bank_rates
 from eu_data_platform.ingest.eea import (
     fetch_air_quality_monthly,
     fetch_ghg_inventory,
@@ -414,6 +415,7 @@ def fetch_entsoe(
 INGEST_STATUS_LAKE_PATH = "status/ingest_status.json"
 
 SOURCE_IDS = (
+    "central_banks",
     "eurostat",
     "ecb",
     "dst",
@@ -595,6 +597,18 @@ def ingest_all(
         return fetched
 
     source_jobs: list[tuple[str, Any]] = [
+        (
+            "central_banks",
+            lambda: [
+                (
+                    "national_policy_rates",
+                    fetch_central_bank_rates(settings.repo_root),
+                    "contracts/central_bank_rates.json",
+                    200,
+                    None,
+                )
+            ],
+        ),
         (
             "eurostat",
             lambda: fetch_source_datasets(

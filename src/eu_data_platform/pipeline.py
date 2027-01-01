@@ -60,6 +60,7 @@ def run_dbt(
 STALE_FAIL_AFTER = timedelta(days=7)
 
 SOURCE_TABLES: dict[str, tuple[str, ...]] = {
+    "central_banks": ("macro_observations",),
     "eurostat": ("macro_observations",),
     "ecb": ("macro_observations",),
     "dst": ("macro_observations",),

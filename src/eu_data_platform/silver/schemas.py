@@ -30,6 +30,13 @@ class MacroObservation(BaseModel):
     previous_obs_value: float | None = None
     classification: str | None = None
     cn_digits: int | None = None
+    country_code: str | None = None
+    central_bank: str | None = None
+    rate_type: str | None = None
+    value_pct: float | None = None
+    source_url: str | None = None
+    valid_from: str | None = None
+    retrieved_at: str | None = None
     source_id_meta: str = Field(alias="_source_id")
     dataset_code_meta: str = Field(alias="_dataset_code")
     ingested_at: datetime = Field(alias="_ingested_at")

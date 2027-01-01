@@ -57,7 +57,7 @@ JOIN_KEY_NAMES = {
 }
 
 SILVER_SOURCES: dict[str, list[str]] = {
-    "macro_observations": ["eurostat", "ecb", "dst", "eea", "oecd"],
+    "macro_observations": ["central_banks", "eurostat", "ecb", "dst", "eea", "oecd"],
     "energy_observations": ["entsoe"],
     "parliament_meps": ["ep_opendata"],
     "parliament_votes": ["ep_opendata"],
@@ -106,7 +106,7 @@ GOLD_UPSTREAM: dict[str, list[str]] = {
 }
 
 GOLD_SOURCES: dict[str, list[str]] = {
-    "eu_macro_panel": ["eurostat", "ecb", "dst", "eea", "oecd"],
+    "eu_macro_panel": ["central_banks", "eurostat", "ecb", "dst", "eea", "oecd"],
     "eu_parliament_votes": ["ep_opendata"],
     "eu_energy_flows": ["entsoe"],
     "ted_dk_eu_tenders": ["ted"],
@@ -526,7 +526,7 @@ def _bronze_tables(
             description=(
                 "Combined Bronze Delta table of raw official payloads and ingestion metadata."
             ),
-            sources=raw_sources or ["eurostat", "ecb", "dst", "eea", "oecd"],
+            sources=raw_sources or ["central_banks", "eurostat", "ecb", "dst", "eea", "oecd"],
             upstream=[],
             columns=columns,
             row_count=row_count,

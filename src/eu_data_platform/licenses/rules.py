@@ -127,6 +127,7 @@ def commercial_eligible(
         "ted",
         "transparency_register",
         "eu_sanctions",
+        "central_banks",
     }:
         return True
 
