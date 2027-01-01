@@ -87,6 +87,45 @@ MART_META: dict[str, dict[str, Any]] = {
         "geo_columns": [],
         "date_columns": ["latest_listed_on"],
     },
+    "eu_tobacco_measures": {
+        "description": (
+            "Tobacco and nicotine measures per country: minimum sales age, plain "
+            "packaging, vape flavour bans, retail display bans and generational "
+            "sales bans for the EU-27 and the United Kingdom."
+        ),
+        "sources": ["ep_tobacco_measures"],
+        "filters": ["geo", "date_from", "date_to", "limit", "offset", "format"],
+        "geo_columns": ["country_code"],
+        "date_columns": ["generational_cutoff", "in_force_from", "_access_date"],
+    },
+    "eu_indonesia_agreements": {
+        "description": (
+            "EU-Indonesia CEPA and IPA: signature date, provisional application, "
+            "European Parliament consent votes and the 2025 bilateral trade figures."
+        ),
+        "sources": ["ep_indonesia_agreements"],
+        "filters": ["date_from", "date_to", "limit", "offset", "format"],
+        "geo_columns": [],
+        "date_columns": [
+            "signed_on",
+            "provisional_application_from",
+            "entry_into_force",
+            "ep_consent_date",
+            "negotiations_concluded",
+            "indonesia_leaves_gsp_on",
+            "_access_date",
+        ],
+    },
+    "eu_indonesia_tariff_lines": {
+        "description": (
+            "EU-Indonesia CEPA tariff schedule: share of tariff lines made duty-free "
+            "on day one and in the final state, per direction of trade."
+        ),
+        "sources": ["ep_indonesia_agreements"],
+        "filters": ["date_from", "date_to", "limit", "offset", "format"],
+        "geo_columns": [],
+        "date_columns": ["_access_date"],
+    },
     "news_signals": {
         "description": (
             "Structured Danish news signals derived from the open macro panel, "
