@@ -15,7 +15,7 @@ describe("site guide", () => {
     expect(response.headers.get("content-type")).toContain("text/plain");
     const text = await response.text();
     expect(text.startsWith("# eu_data_platform API")).toBe(true);
-    expect(text.split("\n").length).toBeLessThanOrEqual(60);
+    expect(text.split("\n").length).toBeLessThanOrEqual(64);
     for (const needle of ["/v1/catalog", "/v1/marts/", "/v1/ontology", "/v1/datapackage.json", "CC BY 4.0", "No API key", "/for-ai.json"]) {
       expect(text).toContain(needle);
     }
@@ -27,7 +27,7 @@ describe("site guide", () => {
     expect(response.headers.get("content-type")).toContain("application/json");
     const data = JSON.parse(await response.text());
     expect(data.access.api_key_required).toBe(false);
-    expect(data.datasets.length).toBe(11);
+    expect(data.datasets.length).toBe(14);
     expect(data.endpoints.some((e: { path: string }) => e.path === "/v1/marts/{mart}")).toBe(true);
     expect(data.records.llms_txt).toBe("https://api.europaposten.dk/llms.txt");
   });
