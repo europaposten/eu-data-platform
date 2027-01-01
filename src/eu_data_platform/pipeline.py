@@ -7,14 +7,15 @@ import os
 import subprocess
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from eu_data_platform.config import Settings, load_settings
 from eu_data_platform.export.catalog import export_catalog
 from eu_data_platform.export.datapackage import export_datapackage
 from eu_data_platform.export.ontology import export_ontology
 from eu_data_platform.export.static import export_static
-from eu_data_platform.ingest.bronze import ingest_all
+from eu_data_platform.ingest.bronze import INGEST_STATUS_LAKE_PATH, ingest_all
+from eu_data_platform.licenses.rules import load_registry
 from eu_data_platform.silver.transform import build_silver
 from eu_data_platform.storage.backend import get_storage
 from eu_data_platform.warehouse import SILVER_TABLES, connect, load_silver, publish_gold
@@ -55,9 +56,43 @@ def run_dbt(
     return result
 
 
-# Sources that stay stale longer than this stop the workflow. Shorter outages of
-# one upstream source only mark that source as stale.
-STALE_FAIL_AFTER = timedelta(days=7)
+class StalePolicy(NamedTuple):
+    cadence: str
+    warn_after: timedelta
+    fail_after: timedelta
+
+
+# Stale policy per update cadence. Age is measured from the last successful
+# ingest, not from the period of the newest observation, so a healthy monthly
+# source is refreshed every day and normally has age ~0. The thresholds say how
+# long the pipeline can keep publishing the last good data before the outage is
+# treated as a real, persistent source failure.
+#
+# - warn_after: the source is marked `stale` with severity `warning` in ingest
+#   status and API health, but the run stays green after Gold is published.
+# - fail_after: the source is marked `stale` with severity `error`; the run still
+#   publishes Gold and exports first, then raises CircuitBreakerError.
+#
+# Daily sources fail after one week (the old global 7-day rule) because a week of
+# missed daily runs is a real outage. Monthly and quarterly sources fail after
+# about 3x their update interval, so a short holiday or upstream outage does not
+# turn the daily pipeline red. Annual sources fail after one full annual cycle;
+# waiting 3 years would hide a real failure. Sources whose registry entry has no
+# update_cadence fall back to daily, the strictest cadence.
+STALE_POLICIES: dict[str, StalePolicy] = {
+    "daily": StalePolicy("daily", timedelta(days=2), timedelta(days=7)),
+    "monthly": StalePolicy("monthly", timedelta(days=7), timedelta(days=90)),
+    "quarterly": StalePolicy("quarterly", timedelta(days=30), timedelta(days=270)),
+    "annual": StalePolicy("annual", timedelta(days=90), timedelta(days=365)),
+}
+DEFAULT_STALE_CADENCE = "daily"
+
+
+def source_stale_policy(settings: Settings, source_id: str) -> StalePolicy:
+    registry = load_registry(str(settings.registry_path))
+    source = (registry.get("sources") or {}).get(source_id) or {}
+    cadence = str(source.get("update_cadence") or DEFAULT_STALE_CADENCE).lower()
+    return STALE_POLICIES.get(cadence, STALE_POLICIES[DEFAULT_STALE_CADENCE])
 
 SOURCE_TABLES: dict[str, tuple[str, ...]] = {
     "central_banks": ("macro_observations",),
@@ -159,13 +194,19 @@ def evaluate_sources(
                 stamps.append(stamp)
         last_loaded = max(stamps) if stamps else None
         age = (now - last_loaded) if last_loaded else None
+        policy = source_stale_policy(settings, source_id)
+        age_days = round(age.total_seconds() / 86400, 1) if age is not None else None
         freshness_states = [freshness[t]["status"] for t in tables if t in freshness]
         has_data = last_loaded is not None
-        stale_too_long = has_data and age is not None and age > STALE_FAIL_AFTER
+        severity: str | None = None
         if not has_data:
             state = "missing"
-        elif stale_too_long:
+        elif age is not None and age > policy.fail_after:
             state = "stale"
+            severity = "error"
+        elif age is not None and age > policy.warn_after:
+            state = "stale"
+            severity = "warning"
         elif ingest_state in {"failed", "degraded", "skipped"}:
             state = "degraded"
         elif any(state in {"warn", "error", "runtime error"} for state in freshness_states):
@@ -176,24 +217,48 @@ def evaluate_sources(
             {
                 "source_id": source_id,
                 "status": state,
+                "severity": severity,
                 "ingest_status": ingest_state,
                 "last_loaded_at": last_loaded.isoformat() if last_loaded else None,
                 "age_hours": round(age.total_seconds() / 3600, 1) if age else None,
+                "age_days": age_days,
+                "cadence": policy.cadence,
+                "stale_warn_after_days": policy.warn_after.days,
+                "stale_fail_after_days": policy.fail_after.days,
                 "carried_forward": entry.get("carried_forward", []),
                 "freshness": {t: freshness[t]["status"] for t in tables if t in freshness},
                 "detail": str(entry.get("detail", ""))[:300],
             }
         )
     with_data = [item for item in sources if item["status"] != "missing"]
-    too_stale = [item["source_id"] for item in sources if item["status"] == "stale"]
+    stale_errors = [
+        item
+        for item in sources
+        if item["status"] == "stale" and item["severity"] == "error"
+    ]
+    stale_warnings = [
+        item
+        for item in sources
+        if item["status"] == "stale" and item["severity"] == "warning"
+    ]
     problems: list[str] = []
     if not with_data:
         problems.append("no source has data in Silver")
-    if too_stale:
+    if stale_errors:
         problems.append(
-            "sources stale for more than "
-            f"{STALE_FAIL_AFTER.days} days: " + ", ".join(too_stale)
+            "sources persistently stale beyond fail threshold: "
+            + ", ".join(
+                f"{item['source_id']} ({item['age_days']}d > "
+                f"{item['stale_fail_after_days']}d {item['cadence']})"
+                for item in stale_errors
+            )
         )
+    warnings = [
+        f"source {item['source_id']} is stale ({item['age_days']}d > "
+        f"{item['stale_warn_after_days']}d {item['cadence']} warning threshold; "
+        f"fails after {item['stale_fail_after_days']}d)"
+        for item in stale_warnings
+    ]
     fetched = [
         item["source_id"]
         for item in sources
@@ -201,12 +266,19 @@ def evaluate_sources(
     ]
     if ingest_by_source and not fetched:
         problems.append("all sources failed to deliver data in this run")
-    degraded = [item["source_id"] for item in sources if item["status"] in {"degraded", "missing"}]
+    degraded = [
+        item["source_id"]
+        for item in sources
+        if item["status"] in {"degraded", "missing", "stale"}
+    ]
     return {
         "generated_at": now.replace(microsecond=0).isoformat(),
         "overall": "failed" if problems else ("degraded" if degraded else "ok"),
         "problems": problems,
+        "warnings": warnings,
         "degraded_sources": degraded,
+        "stale_warnings": [item["source_id"] for item in stale_warnings],
+        "stale_failures": [item["source_id"] for item in stale_errors],
         "sources": sources,
     }
 
@@ -219,6 +291,34 @@ def _write_source_status(settings: Settings, report: dict[str, Any]) -> None:
         get_storage(settings).write_json(SOURCE_STATUS_LAKE_PATH, report)
     except Exception as exc:
         print(f"WARNING: could not store source status in the lake: {exc}")
+    _annotate_ingest_status(settings, report)
+
+
+def _annotate_ingest_status(settings: Settings, report: dict[str, Any]) -> None:
+    """Add freshness state and stale severity to each ingest status entry."""
+    path = settings.repo_root / "data" / "warehouse" / "ingest_status.json"
+    if not path.exists():
+        return
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    by_source = {item["source_id"]: item for item in report.get("sources", [])}
+    for entry in payload.get("sources", []):
+        status = by_source.get(entry.get("source_id"))
+        if status is None:
+            continue
+        entry["freshness_status"] = status["status"]
+        entry["stale_severity"] = status.get("severity")
+        entry["age_days"] = status.get("age_days")
+        entry["cadence"] = status.get("cadence")
+        entry["stale_warn_after_days"] = status.get("stale_warn_after_days")
+        entry["stale_fail_after_days"] = status.get("stale_fail_after_days")
+    path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    try:
+        get_storage(settings).write_json(INGEST_STATUS_LAKE_PATH, payload)
+    except Exception as exc:
+        print(f"WARNING: could not update ingest status in the lake: {exc}")
 
 
 def read_source_status(settings: Settings) -> dict[str, Any]:
@@ -270,6 +370,8 @@ def check_freshness(
             ingest_status = json.loads(status_path.read_text(encoding="utf-8"))
     report = evaluate_sources(settings, ingest_status, freshness)
     _write_source_status(settings, report)
+    for warning in report.get("warnings", []):
+        print(f"WARNING: {warning}")
     if report["degraded_sources"]:
         print(
             "WARNING: publishing Gold with degraded sources: "
