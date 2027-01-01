@@ -90,6 +90,9 @@ GOLD_UPSTREAM: dict[str, list[str]] = {
     "ted_procurement_summary": ["eu_data_platform.gold.ted_dk_eu_tenders"],
     "eu_lobby_register_summary": ["eu_data_platform.silver.stg_lobby_organisations"],
     "eu_sanctions_summary": ["eu_data_platform.silver.stg_sanctions_entities"],
+    "eu_tobacco_measures": ["eu_data_platform.gold.eu_tobacco_measures_raw"],
+    "eu_indonesia_agreements": ["eu_data_platform.gold.eu_indonesia_agreements_raw"],
+    "eu_indonesia_tariff_lines": ["eu_data_platform.gold.eu_indonesia_tariff_lines_raw"],
     "news_signals": [
         "eu_data_platform.gold.eu_macro_panel",
         "eu_data_platform.silver.int_eu27_members",
@@ -113,6 +116,9 @@ GOLD_SOURCES: dict[str, list[str]] = {
     "ted_procurement_summary": ["ted"],
     "eu_lobby_register_summary": ["transparency_register"],
     "eu_sanctions_summary": ["eu_sanctions"],
+    "eu_tobacco_measures": ["ep_tobacco_measures"],
+    "eu_indonesia_agreements": ["ep_indonesia_agreements"],
+    "eu_indonesia_tariff_lines": ["ep_indonesia_agreements"],
     "news_signals": ["eurostat", "ted", "transparency_register", "eu_sanctions"],
     "dim_country": [],
     "dim_organization": ["transparency_register", "ted", "eu_sanctions"],
@@ -147,6 +153,19 @@ GOLD_DESCRIPTIONS: dict[str, str] = {
     "eu_sanctions_summary": (
         "EU financial sanctions summary by programme and entity type, including "
         "listing counts and additions in the last 90 days."
+    ),
+    "eu_tobacco_measures": (
+        "Tobacco and nicotine measures per country: minimum sales age, plain "
+        "packaging, vape flavour bans, retail display bans and generational "
+        "sales bans for the EU-27 and the United Kingdom."
+    ),
+    "eu_indonesia_agreements": (
+        "EU-Indonesia CEPA and IPA: signature date, provisional application, "
+        "European Parliament consent votes and the 2025 bilateral trade figures."
+    ),
+    "eu_indonesia_tariff_lines": (
+        "EU-Indonesia CEPA tariff schedule: share of tariff lines made duty-free "
+        "on day one and in the final state, per direction of trade."
     ),
     "news_signals": (
         "Structured Danish news signals derived from the commercial macro panel, "
@@ -215,6 +234,29 @@ COLUMN_COMMENTS: dict[str, str] = {
     "normalized_name": "Lowercased organisation name used for exact matching.",
     "notice_id": "TED notice identifier.",
     "programme": "EU sanctions programme code.",
+    "region": "Dataset region grouping: eu27 or uk.",
+    "age_limit": (
+        "Statutory minimum age for tobacco and nicotine sales, as published (may be a range)."
+    ),
+    "plain_packaging": "Plain packaging requirement: yes, no or partly.",
+    "vape_flavour_ban": "Vape flavour ban: yes, no or partly.",
+    "display_ban": "Retail display ban: yes, no or partly.",
+    "generational_ban": "Generational sales ban: yes, no or partly.",
+    "generational_cutoff": "Birth date from which sales are banned.",
+    "in_force_from": "Date the generational sales ban took effect.",
+    "agreement_code": "Agreement code: CEPA or IPA.",
+    "agreement_name": "Full agreement name.",
+    "status": (
+        "Lifecycle status: provisional_application means the agreement applies before formal "
+        "entry into force."
+    ),
+    "ep_votes_for": "European Parliament votes in favour at consent.",
+    "duty_free_day_one_pct_lines": (
+        "Share of tariff lines made duty-free on the first day of application, in per cent."
+    ),
+    "duty_free_final_pct_lines": (
+        "Share of tariff lines made duty-free in the final state, in per cent."
+    ),
     "_source_id": "Lineage source identifier.",
     "_license_id": "License identifier applied in Silver.",
     "_is_commercial_eligible": "True when the row may enter commercial Gold.",
@@ -285,6 +327,8 @@ def json_safe_value(value: Any, *, max_chars: int = MAX_STRING_CHARS) -> Any:
         if math.isnan(as_float) or math.isinf(as_float):
             return None
         return as_float
+    if value is pd.NaT:
+        return None
     if isinstance(value, datetime):
         stamp = value if value.tzinfo else value.replace(tzinfo=UTC)
         return stamp.astimezone(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
