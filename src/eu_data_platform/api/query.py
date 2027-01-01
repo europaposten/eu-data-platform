@@ -320,15 +320,35 @@ def _mart_source_health(mart_name: str, report: dict[str, Any]) -> dict[str, Any
         for source_id in MART_META[mart_name]["sources"]
         if source_id in by_source
     }
+    stale_warnings = [
+        source_id
+        for source_id in states
+        if by_source[source_id].get("status") == "stale"
+        and by_source[source_id].get("severity") == "warning"
+    ]
+    stale_failures = [
+        source_id
+        for source_id in states
+        if by_source[source_id].get("status") == "stale"
+        and by_source[source_id].get("severity") == "error"
+    ]
     if not states:
         health = "unknown"
-    elif any(state in {"stale", "missing"} for state in states.values()):
+    elif stale_failures or any(state == "missing" for state in states.values()):
+        health = "stale"
+    elif stale_warnings or any(state == "stale" for state in states.values()):
         health = "stale"
     elif any(state == "degraded" for state in states.values()):
         health = "degraded"
     else:
         health = "ok"
-    return {"status": health, "sources": states}
+    return {
+        "status": health,
+        "severity": "error" if stale_failures else ("warning" if stale_warnings else None),
+        "warning_sources": stale_warnings,
+        "failed_sources": stale_failures,
+        "sources": states,
+    }
 
 
 def catalog_payload(settings: Settings | None = None) -> dict[str, Any]:
@@ -376,6 +396,8 @@ def catalog_payload(settings: Settings | None = None) -> dict[str, Any]:
             "overall": status_report.get("overall", "unknown"),
             "generated_at": status_report.get("generated_at"),
             "degraded_sources": status_report.get("degraded_sources", []),
+            "stale_warnings": status_report.get("stale_warnings", []),
+            "stale_failures": status_report.get("stale_failures", []),
         },
         "sources": [
             {

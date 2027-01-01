@@ -93,12 +93,20 @@ async def open_data_middleware(request: Request, call_next):
 
 def _health_payload() -> dict[str, Any]:
     settings = load_settings()
+    report = source_status_report(settings)
+    source_overall = report.get("overall", "unknown")
     return {
-        "status": "ok",
+        "status": "degraded" if source_overall in {"degraded", "failed"} else "ok",
         "warehouse_ready": warehouse_ready(settings),
         "mode": settings.mode,
         "storage": settings.storage,
         "lake_uri": settings.lake_uri,
+        "source_status": {
+            "overall": source_overall,
+            "degraded_sources": report.get("degraded_sources", []),
+            "stale_warnings": report.get("stale_warnings", []),
+            "stale_failures": report.get("stale_failures", []),
+        },
     }
 
 
